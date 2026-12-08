@@ -2,13 +2,14 @@ package wit.wasi.clocks.v0_2_0
 
 import dev.wasmo.brevity.WitAdapter
 import kotlin.time.Instant
+import wit.wasi.clocks.v0_2_0.Adapters.WallClockDatetime
 
 internal object RealAdapters : Adapters {
-  override val wallClockDatetime = object : WitAdapter<WallClock.Datetime, Instant> {
-    override fun fromWit(wit: WallClock.Datetime) =
+  override val wallClockDatetime = object : WitAdapter<WallClockDatetime, Instant> {
+    override fun fromWit(wit: WallClockDatetime) =
       Instant.fromEpochSeconds(wit.seconds.toLong(), wit.nanoseconds.toInt())
 
     override fun toWit(value: Instant) =
-      WallClock.Datetime(value.epochSeconds.toULong(), value.nanosecondsOfSecond.toUInt())
+      WallClockDatetime(value.epochSeconds.toULong(), value.nanosecondsOfSecond.toUInt())
   }
 }
