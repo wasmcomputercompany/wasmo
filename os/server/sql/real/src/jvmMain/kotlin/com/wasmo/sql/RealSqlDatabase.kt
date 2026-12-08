@@ -200,7 +200,7 @@ internal class RealRowIterator(
         "INT8" -> SqlValue.S64(value as Long)
         "FLOAT4" -> SqlValue.F32(value as Float)
         "FLOAT8" -> SqlValue.F64(value as Double)
-        "TIMESTAMPTZ" -> SqlValue.Datetime((value as OffsetDateTime).toInstant().toKotlinInstant())
+        "TIMESTAMPTZ" -> SqlValue.Instant((value as OffsetDateTime).toInstant().toKotlinInstant())
         "TEXT", "VARCHAR" -> SqlValue.String(value as String)
         "BYTEA" -> SqlValue.Bytes((value as Buffer).bytes.toByteString())
         "UUID" -> SqlValue.Uuid((value as UUID).toKotlinUuid())
@@ -235,7 +235,7 @@ internal class RealSqlRow(
     (delegate.value[index] as? SqlValue.F64)?.value
 
   override fun getInstant(index: Int) =
-    (delegate.value[index] as? SqlValue.Datetime)?.value
+    (delegate.value[index] as? SqlValue.Instant)?.value
 
   override fun getString(index: Int) =
     (delegate.value[index] as? SqlValue.String)?.value

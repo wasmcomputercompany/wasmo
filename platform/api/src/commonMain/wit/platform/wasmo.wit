@@ -4,23 +4,24 @@ package wasmo:platform@0.1.0;
 @since(version = 0.1.0)
 world wasmo {
   /// A limited environment with runtime configuration.
-  import wasi:cli/environment@0.2.0;
+  import wasi:cli/environment@0.3.0;
 
   /// A developer-facing console.
-  import wasi:cli/stderr@0.2.0;
-  import wasi:cli/stdout@0.2.0;
+  import wasi:cli/stderr@0.3.0;
+  import wasi:cli/stdout@0.3.0;
 
   /// Stdin is present, but empty.
-  import wasi:cli/stdin@0.2.0;
+  import wasi:cli/stdin@0.3.0;
 
   /// Time.
-  import wasi:clocks/monotonic-clock@0.2.0;
-  import wasi:clocks/wall-clock@0.2.0;
+  import wasi:clocks/types@0.3.0;
+  import wasi:clocks/monotonic-clock@0.3.0;
+  import wasi:clocks/system-clock@0.3.0;
 
   /// Randomness.
-  import wasi:random/insecure-seed@0.2.0;
-  import wasi:random/insecure@0.2.0;
-  import wasi:random/random@0.2.0;
+  import wasi:random/insecure-seed@0.3.0;
+  import wasi:random/insecure@0.3.0;
+  import wasi:random/random@0.3.0;
 
   /// HTTP inbound and outbound.
   import wasmo:http/http-service@0.1.0;

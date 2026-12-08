@@ -2,7 +2,7 @@ package wasmo:sql@0.1.0;
 
 @since(version = 0.1.0)
 interface types {
-  use wasi:clocks/wall-clock@0.2.0.{datetime};
+  use wasi:clocks/system-clock@0.3.0.{instant};
   use wasmo:json/types@0.1.0.{json-literal};
   use wasmo:uuid/types@0.1.0.{uuid};
 
@@ -34,7 +34,7 @@ interface types {
     %s64(s64),
     %f32(f32),
     %f64(f64),
-    datetime(datetime),
+    instant(instant),
     %string(string),
     bytes(list<u8>),
     uuid(uuid),
