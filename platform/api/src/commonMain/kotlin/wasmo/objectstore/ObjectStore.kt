@@ -149,11 +149,11 @@ class ScopedObjectStore(
     return result.copy(
       entries = result.entries.map { entry ->
         when (entry) {
-          is Entry.CommonPrefix -> entry.copy(
+          is Entry.CommonPrefix -> Entry.CommonPrefix(
             value = entry.value.removePrefix(prefix),
           )
 
-          is Entry.Object -> entry.copy(
+          is Entry.Object -> Entry.Object(
             value = entry.value.copy(
               key = Key(entry.value.key.value.removePrefix(prefix)),
             ),
