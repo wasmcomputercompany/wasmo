@@ -41,5 +41,5 @@ interface http-service {
   };
 
   @since(version = 0.1.0)
-  execute: func(request: http-request) -> result<http-response, error-code>;
+  execute: async func(request: http-request) -> result<http-response, error-code>;
 }

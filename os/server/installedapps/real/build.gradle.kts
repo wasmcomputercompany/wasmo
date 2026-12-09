@@ -35,6 +35,7 @@ kotlin {
         implementation(projects.os.server.jobs.api)
         implementation(projects.os.server.payments.api)
         implementation(projects.os.server.sql.api)
+        implementation(projects.os.server.wasi.api)
         implementation(projects.os.server.wasm.api)
         implementation(projects.platform.api)
         implementation(projects.platform.packaging)

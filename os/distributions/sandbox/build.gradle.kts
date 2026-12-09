@@ -60,6 +60,8 @@ dependencies {
   implementation(projects.os.server.sql.real)
   implementation(projects.os.server.wasm.api)
   implementation(projects.os.server.wasm.jvm)
+  implementation(projects.os.server.wasi.api)
+  implementation(projects.os.server.wasi.real)
   implementation(projects.os.server.website.real)
   implementation(projects.os.server.wiring)
   implementation(projects.platform.api)

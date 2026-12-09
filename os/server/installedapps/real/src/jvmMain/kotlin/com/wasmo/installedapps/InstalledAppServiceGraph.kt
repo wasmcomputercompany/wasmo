@@ -9,10 +9,13 @@ import com.wasmo.identifiers.ForOs
 import com.wasmo.identifiers.InstalledAppId
 import com.wasmo.identifiers.InstalledAppScope
 import com.wasmo.identifiers.WasmoFileAddress
+import com.wasmo.wasi.WasiService
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.GraphExtension
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.CoroutineScope
+import okio.sink
 import wasmo.app.Platform
 import wasmo.downloader.Downloader
 import wasmo.http.HttpService
@@ -20,6 +23,7 @@ import wasmo.jobs.JobQueue
 import wasmo.objectstore.ObjectStore
 import wasmo.objectstore.ScopedObjectStore
 import wasmo.sql.SqlService
+import wit.wasmo.platform.v0_1_0.Wasmo
 
 @GraphExtension(
   scope = InstalledAppScope::class,
@@ -72,6 +76,17 @@ interface InstalledAppServiceGraph {
 
   @Binds
   fun bindPlatform(real: RealPlatform): Platform
+
+  @Provides
+  @ForInstalledApp
+  @SingleIn(InstalledAppScope::class)
+  fun provideWasmoHost(
+    @ForInstalledApp scope: CoroutineScope,
+    @ForInstalledApp wasiService: WasiService,
+  ): Wasmo.Host = RealWasmoHost(
+    stderr = wasiService.stderr(scope, System.err.sink()),
+    stdout = wasiService.stdout(scope, System.err.sink()),
+  )
 
   @Binds
   @ForInstalledApp
