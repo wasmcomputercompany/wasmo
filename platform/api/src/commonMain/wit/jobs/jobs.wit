@@ -2,7 +2,7 @@ package wasmo:jobs@0.1.0;
 
 @since(version = 0.1.0)
 interface types {
-  use wasi:clocks/wall-clock@0.2.0.{datetime};
+  use wasi:clocks/system-clock@0.3.0.{instant};
 
   /// An opaque value that will be passed back to the handler.
   @since(version = 0.1.0)
@@ -24,7 +24,7 @@ interface types {
       job: job,
       /// The time when the OS will attempt to run the job. Actual execution may be delayed due to
       /// availability of resources. Use none to execute immediately.
-      execute-at: option<datetime>
+      execute-at: option<instant>
     );
 
     /// Attempts to cancel `job` from executing. This has no effect if the job has already started

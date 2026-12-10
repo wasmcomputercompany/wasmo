@@ -15,17 +15,16 @@ wasmoBuild {
 
 brevity {
   ociPackages.addAll(
-    "wasi:cli@0.2.0",
-    "wasi:clocks@0.2.0",
-    "wasi:filesystem@0.2.0",
-    "wasi:http@0.2.0",
-    "wasi:io@0.2.0",
-    "wasi:random@0.2.0",
-    "wasi:sockets@0.2.0",
+    "wasi:cli@0.3.0",
+    "wasi:clocks@0.3.0",
+    "wasi:filesystem@0.3.0",
+    "wasi:http@0.3.0",
+    "wasi:random@0.3.0",
+    "wasi:sockets@0.3.0",
   )
   customTypeMappings.put("wasmo:uuid/types.uuid@0.1.0", "kotlin.uuid.Uuid")
   customTypeMappings.put("wasmo:object-store/types.key@0.1.0", "wasmo.objectstore.Key")
-  customTypeMappings.put("wasi:clocks/wall-clock.datetime@0.2.0", "kotlin.time.Instant")
+  customTypeMappings.put("wasi:clocks/system-clock.instant@0.3.0", "kotlin.time.Instant")
   worlds.add("wasmo:platform/wasmo")
 }
 
