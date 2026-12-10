@@ -14,6 +14,7 @@ kotlin {
   sourceSets {
     val jvmMain by getting {
       dependencies {
+        implementation(libs.brevity)
         implementation(libs.burst.coroutines)
         implementation(libs.chicory.wabt)
         implementation(libs.commons.dbcp2)

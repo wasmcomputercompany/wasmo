@@ -13,13 +13,13 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import wasmo.app.Platform
 import wasmo.app.WasmoApp
-import wasmo.jobs.JobHandler
+import wit.wasmo.jobs.v0_1_0.JobHandlerFactory
 
 class MusicApp(
   val eventListener: EventListener,
   val platform: Platform,
 ) : WasmoApp() {
-  override val jobHandlerFactory: JobHandler.Factory
+  override val jobHandlerFactory: JobHandlerFactory
     get() = FakeJobHandler.Factory(Slug, eventListener)
 
   override suspend fun afterInstall(oldVersion: Long, newVersion: Long) {

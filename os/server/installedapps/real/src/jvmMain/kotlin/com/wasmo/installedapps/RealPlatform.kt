@@ -8,9 +8,9 @@ import kotlin.time.Clock
 import wasmo.app.Platform
 import wasmo.downloader.Downloader
 import wasmo.http.HttpService
-import wasmo.jobs.JobQueue
 import wasmo.objectstore.ObjectStore
 import wasmo.sql.SqlService
+import wit.wasmo.jobs.v0_1_0.JobQueueFactory
 
 @Inject
 @SingleIn(InstalledAppScope::class)
@@ -20,5 +20,5 @@ class RealPlatform(
   @ForInstalledApp override val objectStore: ObjectStore,
   @ForInstalledApp override val downloader: Downloader,
   @ForInstalledApp override val sqlService: SqlService,
-  @ForInstalledApp override val jobQueueFactory: JobQueue.Factory,
+  @ForInstalledApp override val jobQueueFactory: JobQueueFactory,
 ) : Platform

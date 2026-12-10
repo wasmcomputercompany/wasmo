@@ -6,6 +6,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import wasmo.sql.SqlDatabase
 import wasmox.sql.transaction
+import wit.wasmo.jobs.v0_1_0.Job
 
 /**
  * TODO: This drops jobs if the app isn't currently runnable. For example, if the jobs are eligible
@@ -29,6 +30,6 @@ class ApplicationJobHandler(
     val jobHandler = jobHandlerFactory.get(job.queueName)
 
     // TODO: handle dead letter
-    jobHandler.handle(job.data)
+    jobHandler.handle(Job(job.data))
   }
 }

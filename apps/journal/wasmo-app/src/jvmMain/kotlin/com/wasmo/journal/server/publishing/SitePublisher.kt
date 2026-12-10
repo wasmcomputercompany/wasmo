@@ -7,16 +7,16 @@ import com.wasmo.journal.db.Entry
 import com.wasmo.journal.db.JournalDb
 import kotlin.time.Clock
 import okio.Buffer
-import okio.ByteString
-import wasmo.jobs.JobHandler
+import wit.wasmo.jobs.v0_1_0.Job
+import wit.wasmo.jobs.v0_1_0.JobHandler
 
 class SitePublisher(
   private val clock: Clock,
   private val siteStore: SiteStore,
   private val journalDb: JournalDb,
   private val siteRenderer: SiteRenderer,
-) : JobHandler {
-  override suspend fun handle(job: ByteString) {
+) : JobHandler() {
+  override suspend fun handle(job: Job) {
     publishSite()
   }
 

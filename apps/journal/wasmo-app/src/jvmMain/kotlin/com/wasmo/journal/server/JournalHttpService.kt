@@ -24,10 +24,10 @@ import okio.ByteString.Companion.encodeUtf8
 import wasmo.http.HttpResponse
 import wasmo.http.HttpService
 import wasmo.http.httpUrl
-import wasmo.jobs.JobQueue
 import wit.wasmo.http.v0_1_0.Header
 import wit.wasmo.http.v0_1_0.HttpRequest
 import wit.wasmo.http.v0_1_0.HttpResponse
+import wit.wasmo.jobs.v0_1_0.JobQueue
 
 class JournalHttpService(
   private val clock: Clock,

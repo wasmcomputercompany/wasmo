@@ -13,6 +13,7 @@ kotlin {
   sourceSets {
     val jvmMain by getting {
       dependencies {
+        implementation(libs.brevity)
         implementation(libs.kotlinx.coroutines.core)
         implementation(libs.kotlinx.coroutines.reactive)
         implementation(libs.kotlinx.serialization.json)
