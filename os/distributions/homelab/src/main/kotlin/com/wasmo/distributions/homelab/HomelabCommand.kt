@@ -10,7 +10,6 @@ import com.wasmo.events.LoggingEventListener
 import com.wasmo.identifiers.Deployment
 import com.wasmo.identifiers.DistributionShortCode
 import com.wasmo.identifiers.HashingPepper
-import com.wasmo.identifiers.OsScope
 import com.wasmo.identifiers.Secret
 import com.wasmo.ktor.KtorLogger
 import com.wasmo.ktor.WasmoKtorConfig
@@ -24,8 +23,6 @@ import com.wasmo.sql.ProvisioningDb
 import com.wasmo.sql.WasmoPostgresqlConfig
 import com.wasmo.wiring.Distribution
 import com.wasmo.wiring.WasmoService
-import dev.zacsweers.metro.Provides
-import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metro.createGraphFactory
 import io.ktor.server.engine.EmbeddedServer
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -33,7 +30,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.debug.DebugProbes
 import kotlinx.coroutines.runBlocking
 import okhttp3.HttpUrl.Companion.toHttpUrl
-import okio.ByteString.Companion.decodeBase64
 import okio.ByteString.Companion.decodeHex
 import okio.ByteString.Companion.encodeUtf8
 import okio.Path.Companion.toPath
@@ -78,7 +74,7 @@ class HomelabCommand : CliktCommand() {
         port = 54401,
       )
       ktorConfig = ktorConfig.copy(
-        port = 54400
+        port = 54400,
       )
       objectStoreAddress = FileSystemObjectStoreAddress(
         path = "/wasmo/objectstore".toPath(),
@@ -96,7 +92,7 @@ class HomelabCommand : CliktCommand() {
       DebugProbes.sanitizeStackTraces = true
       System.setProperty(
         kotlinx.coroutines.DEBUG_PROPERTY_NAME,
-        kotlinx.coroutines.DEBUG_PROPERTY_VALUE_ON
+        kotlinx.coroutines.DEBUG_PROPERTY_VALUE_ON,
       )
     }
     println("devMode: $devMode")
@@ -140,10 +136,8 @@ class HomelabCommand : CliktCommand() {
           logger = logger,
           eventListener = eventListener,
           hashingPepper = HashingPepper(
-              requireNotNull(
-                System.getenv("WASMO_PASSWORD_PEPPER")
-              ).decodeHex()
-          )
+            requireNotNull(System.getenv("WASMO_PASSWORD_PEPPER")).decodeHex(),
+          ),
         )
         return serviceGraph.wasmoService
       }

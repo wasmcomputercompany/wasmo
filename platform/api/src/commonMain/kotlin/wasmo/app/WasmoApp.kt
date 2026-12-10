@@ -1,12 +1,12 @@
 package wasmo.app
 
 import wasmo.http.HttpService
-import wasmo.jobs.JobHandler
+import wit.wasmo.jobs.v0_1_0.JobHandlerFactory
 
 abstract class WasmoApp {
   open val httpService: HttpService?
     get() = null
-  open val jobHandlerFactory: JobHandler.Factory?
+  open val jobHandlerFactory: JobHandlerFactory?
     get() = null
 
   /**

@@ -3,7 +3,8 @@ package com.wasmo.journal.server.publishing
 import com.wasmo.journal.api.PublishState
 import com.wasmo.journal.api.RequestPublishRequest
 import okio.ByteString
-import wasmo.jobs.JobQueue
+import wit.wasmo.jobs.v0_1_0.Job
+import wit.wasmo.jobs.v0_1_0.JobQueue
 
 /**
  * ```
@@ -15,7 +16,10 @@ class RequestPublishAction(
   private val publishTracker: PublishTracker,
 ) {
   suspend fun requestPublish(request: RequestPublishRequest): PublishState {
-    publishSiteJobQueue.enqueue(ByteString.EMPTY)
+    publishSiteJobQueue.enqueue(
+      job = Job(ByteString.EMPTY),
+      executeAt = null,
+    )
     return publishTracker.getPublishState()
   }
 

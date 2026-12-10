@@ -4,7 +4,8 @@ Local Development PostgreSQL
 One-time setup (optionally okay to keep even when wiping the database):
 
 ```bash
-$ echo 'export WASMO_PASSWORD_PEPPER="'$(xxd -l 16 -p /dev/random)'"'  >> ~/.zshrc && source ~/.zshrc
+$ export SHELL_BOOTSTRAP=~/.zshrc
+$ echo 'export WASMO_PASSWORD_PEPPER="'$(xxd -l 16 -p /dev/random)'"'  >> "$SHELL_BOOTSTRAP" && source "$SHELL_BOOTSTRAP"
 ```
 
 Create the database:
@@ -27,8 +28,9 @@ $ docker container start wasmo-postgres-db
 Set up the PostgreSQL CLI:
 
 ```bash
+$ export SHELL_BOOTSTRAP=~/.zshrc
 $ brew install libpq
-$ echo 'export PATH="/usr/local/opt/libpq/bin:$PATH"' >> ~/.zshrc
+$ echo 'export PATH="/usr/local/opt/libpq/bin:$PATH"' >> "$SHELL_BOOTSTRAP"
 $ source ~/.zshrc
 ```
 

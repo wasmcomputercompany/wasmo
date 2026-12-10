@@ -3,9 +3,9 @@ package wasmo.app
 import kotlin.time.Clock
 import wasmo.downloader.Downloader
 import wasmo.http.HttpService
-import wasmo.jobs.JobQueue
 import wasmo.objectstore.ObjectStore
 import wasmo.sql.SqlService
+import wit.wasmo.jobs.v0_1_0.JobQueueFactory
 
 interface Platform {
   val clock: Clock
@@ -13,5 +13,5 @@ interface Platform {
   val objectStore: ObjectStore
   val downloader: Downloader
   val sqlService: SqlService
-  val jobQueueFactory: JobQueue.Factory
+  val jobQueueFactory: JobQueueFactory
 }
