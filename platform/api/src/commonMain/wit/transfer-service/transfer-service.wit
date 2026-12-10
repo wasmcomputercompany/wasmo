@@ -36,5 +36,5 @@ interface transfer-service {
   /// Make an HTTP request and save its response to the object store.
   /// This will only write to the object store if the HTTP response is successful.
   @since(version = 0.1.0)
-  download: func(request: download-request) -> result<download-response, error-code>;
+  download: async func(request: download-request) -> result<download-response, error-code>;
 }

@@ -10,7 +10,7 @@ interface types {
 
   @since(version = 0.1.0)
   resource job-handler {
-    handle: func(job: job);
+    handle: async func(job: job);
   }
 
   /// Enqueues a job to be executed either immediately (if `executeAt` is null), or at the specified
@@ -20,7 +20,7 @@ interface types {
   /// enqueueing it.
   @since(version = 0.1.0)
   resource job-queue {
-    enqueue: func(
+    enqueue: async func(
       job: job,
       /// The time when the OS will attempt to run the job. Actual execution may be delayed due to
       /// availability of resources. Use none to execute immediately.
@@ -29,7 +29,7 @@ interface types {
 
     /// Attempts to cancel `job` from executing. This has no effect if the job has already started
     /// executing.
-    cancel: func(job: job);
+    cancel: async func(job: job);
   }
 }
 

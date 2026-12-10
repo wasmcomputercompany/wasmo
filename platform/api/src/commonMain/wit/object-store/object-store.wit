@@ -92,18 +92,18 @@ interface object-store {
 
   /// https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutObject.html
   @since(version = 0.1.0)
-  put: func(request: put-object-request) -> result<put-object-response, error-code>;
+  put: async func(request: put-object-request) -> result<put-object-response, error-code>;
 
   /// https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html
   @since(version = 0.1.0)
-  get: func(request: get-object-request) -> result<get-object-response, error-code>;
+  get: async func(request: get-object-request) -> result<get-object-response, error-code>;
 
   /// Replaces the value with a delete marker. It will continue to be returned by [list].
   /// https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteObject.html
   @since(version = 0.1.0)
-  delete: func(request: delete-object-request) -> result<_, error-code>;
+  delete: async func(request: delete-object-request) -> result<_, error-code>;
 
   /// https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListObjectsV2.html
   @since(version = 0.1.0)
-  %list: func(request: list-objects-request) -> result<list-objects-response, error-code>;
+  %list: async func(request: list-objects-request) -> result<list-objects-response, error-code>;
 }

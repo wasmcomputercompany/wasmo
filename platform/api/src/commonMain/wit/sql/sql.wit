@@ -9,19 +9,19 @@ interface types {
   /// Closing a database cancels all in-flight calls.
   @since(version = 0.1.0)
   resource sql-database {
-    new-connection: func() -> sql-connection;
+    new-connection: async func() -> sql-connection;
   }
 
   @since(version = 0.1.0)
   resource sql-connection {
     /// Return the number of rows in an UPDATE, INSERT, or DELETE clause.
-    execute: func(
+    execute: async func(
       sql: string,
       parameters: list<option<sql-value>>,
     ) -> result<u64, sql-error>;
 
     /// Return the rows in a SELECT clause.
-    execute-query: func(
+    execute-query: async func(
       sql: string,
       parameters: list<option<sql-value>>,
     ) -> result<row-iterator, sql-error>;
@@ -47,7 +47,7 @@ interface types {
   @since(version = 0.1.0)
   resource row-iterator {
     /// Returns none if there is no next row.
-    next: func() -> result<option<sql-row>, sql-error>;
+    next: async func() -> result<option<sql-row>, sql-error>;
   }
 
   /// See the Postgresql docs for an explanation of each of these properties.
@@ -79,5 +79,5 @@ interface sql-database-factory {
   /// Connect to the named database, creating it if necessary. Use '""' for the application's
   /// default database.
   @since(version = 0.1.0)
-  get: func(name: string) -> sql-database;
+  get: async func(name: string) -> sql-database;
 }
