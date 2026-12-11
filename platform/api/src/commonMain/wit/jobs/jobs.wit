@@ -2,15 +2,26 @@ package wasmo:jobs@0.1.0;
 
 @since(version = 0.1.0)
 interface types {
-  use wasi:clocks/system-clock@0.3.0.{instant};
+  use wasi:clocks/system-clock@0.3.0.{duration, instant};
 
   /// An opaque value that will be passed back to the handler.
   @since(version = 0.1.0)
   type job = list<u8>;
 
   @since(version = 0.1.0)
+  record job-error {
+    /// Human-readable message about why the job failed.
+    message: option<string>,
+
+    /// Minimum delay before retrying this job. This may be zero.
+    /// Retries may also be delayed by exponential backoff; the larger of the two delays is used.
+    /// The job will not be retried if this is none.
+    retry-after: option<duration>,
+  }
+
+  @since(version = 0.1.0)
   resource job-handler {
-    handle: async func(job: job);
+    handle: async func(job: job) -> result<_, job-error>;
   }
 
   /// Enqueues a job to be executed either immediately (if `executeAt` is null), or at the specified
