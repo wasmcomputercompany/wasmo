@@ -25,6 +25,7 @@ brevity {
   customTypeMappings.put("wasmo:uuid/types.uuid@0.1.0", "kotlin.uuid.Uuid")
   customTypeMappings.put("wasmo:object-store/types.key@0.1.0", "wasmo.objectstore.Key")
   customTypeMappings.put("wasi:clocks/system-clock.instant@0.3.0", "kotlin.time.Instant")
+  exceptionTypes.add("wasmo:jobs/types.job-error@0.1.0")
   worlds.add("wasmo:platform/wasmo")
 }
 

@@ -1,6 +1,6 @@
 [versions]
 assertk = "0.28.1"
-brevity = "0.7.1"
+brevity = "0.8.0"
 bouncycastle = "1.85.2"
 burst = "2.14.0"
 chicory = "1.7.5"
