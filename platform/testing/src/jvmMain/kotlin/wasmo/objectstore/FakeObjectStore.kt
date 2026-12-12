@@ -10,6 +10,7 @@ import wit.wasmo.objectstore.v0_1_0.GetObjectRequest
 import wit.wasmo.objectstore.v0_1_0.GetObjectResponse
 import wit.wasmo.objectstore.v0_1_0.ListObjectsRequest
 import wit.wasmo.objectstore.v0_1_0.ListObjectsResponse
+import wit.wasmo.objectstore.v0_1_0.ObjectStore
 import wit.wasmo.objectstore.v0_1_0.PutObjectRequest
 import wit.wasmo.objectstore.v0_1_0.PutObjectResponse
 

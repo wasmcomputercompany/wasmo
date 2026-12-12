@@ -12,9 +12,9 @@ import wasmo.objectstore.Entry
 import wasmo.objectstore.GetObjectRequest
 import wasmo.objectstore.GetObjectResponse
 import wasmo.objectstore.ListObjectsRequest
-import wasmo.objectstore.ObjectStore
 import wasmo.objectstore.PutObjectRequest
 import wasmo.objectstore.etag
+import wit.wasmo.objectstore.v0_1_0.ObjectStore
 
 abstract class AbstractObjectStoreTest {
   private val casino = "casino".encodeUtf8()
