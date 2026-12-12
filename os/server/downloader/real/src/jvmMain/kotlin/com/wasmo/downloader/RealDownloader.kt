@@ -5,9 +5,9 @@ import wasmo.downloader.Downloader
 import wasmo.downloader.TransferRequest
 import wasmo.downloader.TransferResponse
 import wasmo.http.isSuccessful
-import wasmo.objectstore.ObjectStore
 import wasmo.objectstore.PutObjectRequest
 import wit.wasmo.http.v0_1_0.HttpService
+import wit.wasmo.objectstore.v0_1_0.ObjectStore
 
 class RealDownloader(
   val httpService: HttpService,

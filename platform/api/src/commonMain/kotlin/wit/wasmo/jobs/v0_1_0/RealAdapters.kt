@@ -2,7 +2,7 @@ package wit.wasmo.jobs.v0_1_0
 
 import dev.wasmo.brevity.WitAdapter
 import kotlin.time.Duration.Companion.nanoseconds
-import wasmo.JobException
+import wasmo.jobs.JobException
 import wit.wasi.clocks.v0_3_0.Duration
 
 internal object RealAdapters : Adapters {

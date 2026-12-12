@@ -2,8 +2,8 @@ package com.wasmo.journal.server.attachments
 
 import okio.ByteString
 import wasmo.objectstore.GetObjectRequest
-import wasmo.objectstore.ObjectStore
 import wasmo.objectstore.PutObjectRequest
+import wit.wasmo.objectstore.v0_1_0.ObjectStore
 
 class AttachmentStore(
   private val objectStore: ObjectStore,

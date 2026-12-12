@@ -3,7 +3,7 @@ package com.wasmo.objectstore
 import com.wasmo.identifiers.OsScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import wasmo.objectstore.ObjectStore
+import wit.wasmo.objectstore.v0_1_0.ObjectStore
 
 @Inject
 @SingleIn(OsScope::class)

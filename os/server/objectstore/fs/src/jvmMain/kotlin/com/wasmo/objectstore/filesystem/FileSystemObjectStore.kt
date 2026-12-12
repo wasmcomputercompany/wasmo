@@ -17,7 +17,6 @@ import okio.Timeout
 import wasmo.objectstore.GetObjectResponse
 import wasmo.objectstore.Key
 import wasmo.objectstore.ListObjectsResponse
-import wasmo.objectstore.ObjectStore
 import wasmo.objectstore.etag
 import wit.wasmo.objectstore.v0_1_0.DeleteObjectRequest
 import wit.wasmo.objectstore.v0_1_0.Entry
@@ -26,6 +25,7 @@ import wit.wasmo.objectstore.v0_1_0.GetObjectRequest
 import wit.wasmo.objectstore.v0_1_0.GetObjectResponse
 import wit.wasmo.objectstore.v0_1_0.ListObjectsRequest
 import wit.wasmo.objectstore.v0_1_0.ListObjectsResponse
+import wit.wasmo.objectstore.v0_1_0.ObjectStore
 import wit.wasmo.objectstore.v0_1_0.PutObjectRequest
 import wit.wasmo.objectstore.v0_1_0.PutObjectResponse
 

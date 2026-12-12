@@ -3,10 +3,10 @@ package com.wasmo.journal.server.publishing
 import com.wasmo.journal.db.Attachment
 import com.wasmo.journal.server.attachments.AttachmentStore
 import okio.ByteString.Companion.encodeUtf8
-import wasmo.objectstore.ObjectStore
+import wasmo.objectstore.Key
 import wasmo.objectstore.PutObjectRequest
 import wit.wasmo.objectstore.v0_1_0.DeleteObjectRequest
-import wasmo.objectstore.Key
+import wit.wasmo.objectstore.v0_1_0.ObjectStore
 
 /**
  * Manages the `site/` directory in the object store.
@@ -22,7 +22,7 @@ class SiteStore(
   ): String {
     val sortedAttachments = attachments.sortedBy { it.posted_at }
     var result = html
-    for ((i, metadata) in sortedAttachments.withIndex()) {
+    for ([i, metadata] in sortedAttachments.withIndex()) {
       result = result.replace(
         "\"/api/entries/${metadata.entry_token}/attachments/${metadata.attachment_token}\"",
         "\"/${attachmentPath(slug, i)}\"",
@@ -58,7 +58,7 @@ class SiteStore(
   ) {
     val sortedAttachments = attachments.sortedBy { it.posted_at }
 
-    for ((i, metadata) in sortedAttachments.withIndex()) {
+    for ([i, metadata] in sortedAttachments.withIndex()) {
       val attachment = attachmentStore.get(
         attachmentToken = metadata.attachment_token,
         entryToken = metadata.entry_token,
@@ -86,7 +86,7 @@ class SiteStore(
     attachments: List<Attachment>,
     slug: String,
   ) {
-    for (i in 0 until attachments.size) {
+    for (i in attachments.indices) {
       objectStore.delete(
         DeleteObjectRequest(
           key = Key("www-public/${attachmentPath(slug, i)}"),

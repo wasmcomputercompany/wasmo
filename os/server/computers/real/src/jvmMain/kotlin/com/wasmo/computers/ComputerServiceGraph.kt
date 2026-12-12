@@ -12,9 +12,9 @@ import dev.zacsweers.metro.GraphExtension
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import wasmo.downloader.Downloader
-import wasmo.objectstore.ObjectStore
 import wasmo.objectstore.ScopedObjectStore
 import wit.wasmo.http.v0_1_0.HttpService
+import wit.wasmo.objectstore.v0_1_0.ObjectStore
 
 @GraphExtension(
   scope = ComputerScope::class,
