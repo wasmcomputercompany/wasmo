@@ -1,6 +1,6 @@
 package wasmo.app
 
-import com.wasmo.downloader.RealDownloader
+import com.wasmo.transfers.RealTransferService
 import wasmo.http.FakeHttpService
 import wasmo.jobqueue.FakeJobQueueFactory
 import wasmo.objectstore.FakeObjectStore
@@ -13,6 +13,6 @@ class FakePlatform(
   override val clock = FakeClock()
   override val httpService = FakeHttpService()
   override val objectStore = FakeObjectStore()
-  override val downloader = RealDownloader(httpService, objectStore)
+  override val transferService = RealTransferService(httpService, objectStore)
   override val jobQueueFactory = FakeJobQueueFactory()
 }

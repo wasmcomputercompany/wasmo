@@ -6,6 +6,6 @@ members = [
   "json",
   "object-store",
   "sql",
-  "transfer-service",
+  "transfers",
   "uuid",
 ]

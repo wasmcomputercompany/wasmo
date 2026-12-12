@@ -1,4 +1,4 @@
-package wasmo:transfer-service@0.1.0;
+package wasmo:transfers@0.1.0;
 
 @since(version = 0.1.0)
 interface types {
