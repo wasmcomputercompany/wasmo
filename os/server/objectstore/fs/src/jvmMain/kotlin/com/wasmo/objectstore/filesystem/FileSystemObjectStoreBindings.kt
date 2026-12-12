@@ -8,7 +8,7 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.IntoSet
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
-import wasmo.objectstore.ObjectStore
+import wit.wasmo.objectstore.v0_1_0.ObjectStore
 
 @BindingContainer
 object FileSystemObjectStoreBindings {

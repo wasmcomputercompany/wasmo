@@ -33,9 +33,9 @@ import okhttp3.OkHttpClient
 import okio.ByteString.Companion.encodeUtf8
 import wasmo.http.FakeHttpService
 import wasmo.objectstore.FakeObjectStore
-import wasmo.objectstore.ObjectStore
 import wasmo.time.FakeClock
 import wit.wasmo.http.v0_1_0.HttpService
+import wit.wasmo.objectstore.v0_1_0.ObjectStore
 
 @BindingContainer
 abstract class ServiceTesterBindings {

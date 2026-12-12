@@ -14,11 +14,11 @@ import wasmo.access.Caller
 import wasmo.access.ComputerAccess
 import wasmo.http.contentType
 import wasmo.objectstore.GetObjectRequest
-import wasmo.objectstore.ObjectStore
 import wit.wasmo.http.v0_1_0.Header as PlatformHeader
 import wit.wasmo.http.v0_1_0.HttpRequest
 import wit.wasmo.http.v0_1_0.HttpResponse
 import wit.wasmo.http.v0_1_0.Url
+import wit.wasmo.objectstore.v0_1_0.ObjectStore
 
 /**
  * Attempts to satisfy an HTTP request according to our routing precedence rules.

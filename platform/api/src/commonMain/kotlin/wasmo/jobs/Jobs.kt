@@ -1,4 +1,4 @@
-package wasmo
+package wasmo.jobs
 
 import kotlin.time.Duration
 

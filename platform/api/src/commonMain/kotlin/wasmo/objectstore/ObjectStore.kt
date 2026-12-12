@@ -7,39 +7,17 @@ import wit.wasmo.contenttype.v0_1_0.ContentType
 import wit.wasmo.objectstore.v0_1_0.DeleteObjectRequest
 import wit.wasmo.objectstore.v0_1_0.Entry
 import wit.wasmo.objectstore.v0_1_0.EntryObject
+import wit.wasmo.objectstore.v0_1_0.ErrorCode
 import wit.wasmo.objectstore.v0_1_0.GetObjectRequest
 import wit.wasmo.objectstore.v0_1_0.GetObjectResponse
 import wit.wasmo.objectstore.v0_1_0.ListObjectsRequest
 import wit.wasmo.objectstore.v0_1_0.ListObjectsResponse
+import wit.wasmo.objectstore.v0_1_0.ObjectStore
 import wit.wasmo.objectstore.v0_1_0.PutObjectRequest
-import wit.wasmo.objectstore.v0_1_0.PutObjectResponse
 
-/**
- * An S3-like object store.
- */
-interface ObjectStore {
-  /**
-   * https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutObject.html
-   */
-  suspend fun put(request: PutObjectRequest): PutObjectResponse
-
-  /**
-   * https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html
-   */
-  suspend fun get(request: GetObjectRequest): GetObjectResponse
-
-  /**
-   * Replaces the value with a delete marker. It will continue to be returned by [list].
-   *
-   * https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteObject.html
-   */
-  suspend fun delete(request: DeleteObjectRequest)
-
-  /**
-   * https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListObjectsV2.html
-   */
-  suspend fun list(request: ListObjectsRequest): ListObjectsResponse
-}
+class ObjectStoreException(
+  val errorCode: ErrorCode,
+) : Exception()
 
 @JvmInline
 value class Key(
