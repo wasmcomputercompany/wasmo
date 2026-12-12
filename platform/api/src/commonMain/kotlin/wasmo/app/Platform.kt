@@ -2,9 +2,9 @@ package wasmo.app
 
 import kotlin.time.Clock
 import wasmo.downloader.Downloader
-import wasmo.http.HttpService
 import wasmo.objectstore.ObjectStore
 import wasmo.sql.SqlService
+import wit.wasmo.http.v0_1_0.HttpService
 import wit.wasmo.jobs.v0_1_0.JobQueueFactory
 
 interface Platform {

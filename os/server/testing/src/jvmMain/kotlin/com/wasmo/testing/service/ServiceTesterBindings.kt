@@ -32,10 +32,10 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okio.ByteString.Companion.encodeUtf8
 import wasmo.http.FakeHttpService
-import wasmo.http.HttpService
 import wasmo.objectstore.FakeObjectStore
 import wasmo.objectstore.ObjectStore
 import wasmo.time.FakeClock
+import wit.wasmo.http.v0_1_0.HttpService
 
 @BindingContainer
 abstract class ServiceTesterBindings {

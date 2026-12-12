@@ -18,10 +18,10 @@ import kotlinx.coroutines.CoroutineScope
 import okio.sink
 import wasmo.app.Platform
 import wasmo.downloader.Downloader
-import wasmo.http.HttpService
 import wasmo.objectstore.ObjectStore
 import wasmo.objectstore.ScopedObjectStore
 import wasmo.sql.SqlService
+import wit.wasmo.http.v0_1_0.HttpService
 import wit.wasmo.jobs.v0_1_0.JobQueueFactory
 import wit.wasmo.platform.v0_1_0.Wasmo
 

@@ -7,6 +7,7 @@ import okio.ByteString
 import okio.ByteString.Companion.encodeUtf8
 import wit.wasmo.http.v0_1_0.HttpRequest
 import wit.wasmo.http.v0_1_0.HttpResponse
+import wit.wasmo.http.v0_1_0.HttpService
 
 class FakeHttpService : HttpService {
   private val handlersFlow = MutableStateFlow(listOf<Handler>())
