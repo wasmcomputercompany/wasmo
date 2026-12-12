@@ -21,8 +21,8 @@ import wit.wasmo.objectstore.v0_1_0.Types as ObjectStoreTypes
 import wit.wasmo.platform.v0_1_0.Wasmo
 import wit.wasmo.sql.v0_1_0.SqlDatabaseFactory
 import wit.wasmo.sql.v0_1_0.Types as SqlTypes
-import wit.wasmo.transferservice.v0_1_0.TransferService
-import wit.wasmo.transferservice.v0_1_0.Types as TransferServiceTypes
+import wit.wasmo.transfers.v0_1_0.TransferService
+import wit.wasmo.transfers.v0_1_0.Types as TransferServiceTypes
 import wit.wasmo.uuid.v0_1_0.Types as UuidTypes
 
 class RealWasmoHost(
@@ -54,14 +54,13 @@ class RealWasmoHost(
     get() = TODO("Not yet implemented")
   override val transferService: TransferService
     get() = TODO("Not yet implemented")
-
+  override val cliTypes = object : CliTypes {}
+  override val contentTypeTypes = object : ContentTypeTypes {}
   override val httpTypes = object : HttpTypes {}
   override val jobsTypes = object : JobsTypes {}
-  override val cliTypes = object : CliTypes {}
+  override val jsonTypes = object : JsonTypes {}
   override val objectStoreTypes = object : ObjectStoreTypes {}
   override val sqlTypes = object : SqlTypes {}
-  override val transferServiceTypes = object : TransferServiceTypes {}
-  override val contentTypeTypes = object : ContentTypeTypes {}
-  override val jsonTypes = object : JsonTypes {}
+  override val transfersTypes = object : TransferServiceTypes {}
   override val uuidTypes = object : UuidTypes {}
 }

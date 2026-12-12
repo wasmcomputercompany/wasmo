@@ -28,6 +28,7 @@ brevity {
   exceptionTypes.add("wasmo:http/types.error-code@0.1.0")
   exceptionTypes.add("wasmo:jobs/types.job-error@0.1.0")
   exceptionTypes.add("wasmo:object-store/types.error-code@0.1.0")
+  exceptionTypes.add("wasmo:transfers/types.error-code@0.1.0")
   worlds.add("wasmo:platform/wasmo")
 }
 

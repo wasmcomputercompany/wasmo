@@ -1,7 +1,6 @@
 package com.wasmo.installedapps
 
 import com.wasmo.db.installedapps.DbInstalledApp
-import com.wasmo.downloader.RealDownloader
 import com.wasmo.identifiers.AppSlug
 import com.wasmo.identifiers.ComputerSlug
 import com.wasmo.identifiers.ForInstalledApp
@@ -9,6 +8,7 @@ import com.wasmo.identifiers.ForOs
 import com.wasmo.identifiers.InstalledAppId
 import com.wasmo.identifiers.InstalledAppScope
 import com.wasmo.identifiers.WasmoFileAddress
+import com.wasmo.transfers.RealTransferService
 import com.wasmo.wasi.WasiService
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.GraphExtension
@@ -17,13 +17,13 @@ import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
 import okio.sink
 import wasmo.app.Platform
-import wasmo.downloader.Downloader
 import wasmo.objectstore.ScopedObjectStore
 import wasmo.sql.SqlService
 import wit.wasmo.http.v0_1_0.HttpService
 import wit.wasmo.jobs.v0_1_0.JobQueueFactory
 import wit.wasmo.objectstore.v0_1_0.ObjectStore
 import wit.wasmo.platform.v0_1_0.Wasmo
+import wit.wasmo.transfers.v0_1_0.TransferService
 
 @GraphExtension(
   scope = InstalledAppScope::class,
@@ -63,10 +63,10 @@ interface InstalledAppServiceGraph {
 
   @Provides
   @ForInstalledApp
-  fun provideDownloader(
+  fun provideTransferService(
     @ForInstalledApp httpService: HttpService,
     @ForInstalledApp objectStore: ObjectStore,
-  ): Downloader = RealDownloader(httpService, objectStore)
+  ): TransferService = RealTransferService(httpService, objectStore)
 
   @Binds
   fun bindInstalledAppService(real: RealInstalledAppService): InstalledAppService

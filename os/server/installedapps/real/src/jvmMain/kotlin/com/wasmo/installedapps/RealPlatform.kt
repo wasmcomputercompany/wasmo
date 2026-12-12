@@ -6,11 +6,11 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlin.time.Clock
 import wasmo.app.Platform
-import wasmo.downloader.Downloader
 import wasmo.sql.SqlService
 import wit.wasmo.http.v0_1_0.HttpService
 import wit.wasmo.jobs.v0_1_0.JobQueueFactory
 import wit.wasmo.objectstore.v0_1_0.ObjectStore
+import wit.wasmo.transfers.v0_1_0.TransferService
 
 @Inject
 @SingleIn(InstalledAppScope::class)
@@ -18,7 +18,7 @@ class RealPlatform(
   override val clock: Clock,
   @ForInstalledApp override val httpService: HttpService,
   @ForInstalledApp override val objectStore: ObjectStore,
-  @ForInstalledApp override val downloader: Downloader,
+  @ForInstalledApp override val transferService: TransferService,
   @ForInstalledApp override val sqlService: SqlService,
   @ForInstalledApp override val jobQueueFactory: JobQueueFactory,
 ) : Platform
