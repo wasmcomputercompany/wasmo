@@ -27,6 +27,11 @@ brevity {
   customTypeMappings.put("wasi:clocks/system-clock.instant@0.3.0", "kotlin.time.Instant")
   exceptionTypes.add("wasmo:jobs/types.job-error@0.1.0")
   worlds.add("wasmo:platform/wasmo")
+
+  publish {
+    isWorkspace = true
+    config = project.layout.projectDirectory.file("config.toml")
+  }
 }
 
 kotlin {
