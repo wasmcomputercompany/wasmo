@@ -29,7 +29,7 @@ import okhttp3.Dns
 import okhttp3.OkHttpClient
 import okio.FileSystem
 import wasmo.app.WasmoApp
-import wasmo.http.HttpService
+import wit.wasmo.http.v0_1_0.HttpService
 
 @BindingContainer
 abstract class ServiceBindings {

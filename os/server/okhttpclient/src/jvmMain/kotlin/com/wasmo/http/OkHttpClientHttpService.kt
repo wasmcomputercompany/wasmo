@@ -15,11 +15,11 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okio.IOException
-import wasmo.http.HttpService
 import wasmo.http.httpUrl
 import wit.wasmo.http.v0_1_0.Header
 import wit.wasmo.http.v0_1_0.HttpRequest
 import wit.wasmo.http.v0_1_0.HttpResponse
+import wit.wasmo.http.v0_1_0.HttpService
 
 @Inject
 @SingleIn(OsScope::class)
