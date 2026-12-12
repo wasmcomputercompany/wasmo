@@ -6,6 +6,7 @@ import com.wasmo.events.EventListener
 import com.wasmo.identifiers.AppSlug
 import com.wasmo.identifiers.ComputerSlug
 import com.wasmo.identifiers.DatabaseSlug
+import com.wasmo.identifiers.ForInstalledApp
 import com.wasmo.identifiers.InstalledAppId
 import com.wasmo.identifiers.InstalledAppScope
 import com.wasmo.identifiers.Secret
@@ -13,6 +14,7 @@ import com.wasmo.support.closetracker.trackAndClose
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlin.time.Clock
+import kotlinx.coroutines.CoroutineScope
 import wasmo.sql.SqlDatabase
 import wasmox.sql.transaction
 import wasmox.sql.withConnection
@@ -20,6 +22,7 @@ import wasmox.sql.withConnection
 @Inject
 @SingleIn(InstalledAppScope::class)
 class RealSqlDatabaseProvisioner(
+  @ForInstalledApp private val scope: CoroutineScope,
   private val computerSlug: ComputerSlug,
   private val appSlug: AppSlug,
   private val appId: InstalledAppId,
@@ -28,7 +31,6 @@ class RealSqlDatabaseProvisioner(
   private val osDb: SqlDatabase,
   private val appDatabasePasswordSource: AppDatabasePasswordSource,
   private val clock: Clock,
-  private val vertxRowMetadataHack: VertxRowMetadataHack,
   private val eventListener: EventListener,
 ) : SqlDatabaseProvisioner {
   override suspend fun getOrProvision(
@@ -52,7 +54,7 @@ class RealSqlDatabaseProvisioner(
         appUsername = appUsername,
         databaseName = databaseName,
         databaseSlug = databaseSlug,
-        databasePassword = appPassword
+        databasePassword = appPassword,
       )
     }
 
@@ -67,9 +69,8 @@ class RealSqlDatabaseProvisioner(
     appUsername: String,
     databaseName: String,
     databaseSlug: DatabaseSlug,
-    databasePassword: Secret
+    databasePassword: Secret,
   ) {
-
     // Provision with cluster level commands
     provisioningDb.provisioningDb.withConnection {
       createBareAppUser(appUsername, databasePassword)
@@ -81,9 +82,10 @@ class RealSqlDatabaseProvisioner(
     // Log into the database as the provisioning owner to set up the app user permissions.
     trackAndClose { closeTracker ->
       val appDb = closeTracker.track { closeListener ->
-        val client = PostgresqlClient.Factory(vertxRowMetadataHack, eventListener)
+        val client = PostgresqlClient.Factory(eventListener)
           .connect(postgresqlConfig.adminToAppDatabase(databaseName))
         RealSqlDatabase(
+          scope = scope,
           client = client,
           closeListener = closeListener,
           eventListener = eventListener,

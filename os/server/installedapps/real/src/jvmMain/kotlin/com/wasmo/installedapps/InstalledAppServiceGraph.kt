@@ -106,6 +106,7 @@ interface InstalledAppServiceGraph {
   @GraphExtension.Factory
   interface Factory {
     fun create(
+      @Provides @ForInstalledApp scope: CoroutineScope,
       @Provides computerSlug: ComputerSlug,
       @Provides installedApp: DbInstalledApp,
       @Provides appManifestLoader: AppManifestLoader,

@@ -22,6 +22,7 @@ import com.wasmo.sql.testing.insertIntoAllTypes
 import com.wasmo.sql.testing.insertKeyValue
 import com.wasmo.sql.testing.selectFromAllTypes
 import com.wasmo.sql.testing.updateBalances
+import dev.wasmo.brevity.receiveOrNull
 import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.time.Instant
@@ -116,7 +117,7 @@ class RealSqlServiceTest {
       ).use {
         buildList {
           while (true) {
-            val row = it.next() ?: break
+            val row = it.receiveOrNull() ?: break
             add(row.getJson(0))
           }
         }
@@ -201,7 +202,7 @@ class RealSqlServiceTest {
   fun `transaction scoped settings are isolated`() = runTest {
     tester.sqlDatabase.newConnection().use { connection ->
       connection.executeQuery("SELECT current_setting('TIMEZONE')").use { rowIterator ->
-        val row = rowIterator.next()!!
+        val row = rowIterator.receive().single()
         assertThat(row.getString(0)).isEqualTo("Etc/UTC")
       }
     }
@@ -210,7 +211,7 @@ class RealSqlServiceTest {
     }
     tester.sqlDatabase.newConnection().use { connection ->
       connection.executeQuery("SELECT current_setting('TIMEZONE')").use { rowIterator ->
-        val row = rowIterator.next()!!
+        val row = rowIterator.receive().single()
         assertThat(row.getString(0)).isEqualTo("Etc/UTC")
       }
     }

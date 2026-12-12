@@ -6,6 +6,7 @@ import assertk.assertions.isEqualTo
 import com.wasmo.testing.apps.MusicApp
 import com.wasmo.testing.apps.SnakeApp
 import com.wasmo.testing.service.ServiceTester
+import dev.wasmo.brevity.receiveOrNull
 import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
 import wasmo.sql.SqlDatabase
@@ -121,7 +122,7 @@ class InstalledAppSqlServiceTest {
           bindString(0, key)
         },
       ).use { rowIterator ->
-        rowIterator.next()?.getString(0)
+        rowIterator.receiveOrNull()?.getString(0)
       }
     }
   }

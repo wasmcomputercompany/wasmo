@@ -5,7 +5,6 @@ import app.cash.burst.coroutines.CoroutineTestInterceptor
 import com.wasmo.identifiers.Event
 import com.wasmo.sql.PostgresqlClient
 import com.wasmo.sql.RealOsDatabaseInitializer
-import com.wasmo.sql.VertxRowMetadataHack
 import com.wasmo.sql.asSqlDatabase
 import wasmo.sql.SqlDatabase
 
@@ -21,7 +20,6 @@ class PostgresqlTester : CoroutineTestInterceptor {
 
   override suspend fun intercept(testFunction: CoroutineTestFunction) {
     val postgresqlClientFactory = PostgresqlClient.Factory(
-      vertxRowMetadataHack = VertxRowMetadataHack(),
       eventListener = { events.add(it) },
     )
     val prefix = ProjectPrefix.detect()
@@ -35,7 +33,7 @@ class PostgresqlTester : CoroutineTestInterceptor {
     postgresqlClientFactory.connect(postgresqlConfig.os).use { client ->
       run = Run(
         client = client,
-        sqlDatabase = client.asSqlDatabase(),
+        sqlDatabase = client.asSqlDatabase(testFunction.scope),
       )
       try {
         testFunction.invoke()

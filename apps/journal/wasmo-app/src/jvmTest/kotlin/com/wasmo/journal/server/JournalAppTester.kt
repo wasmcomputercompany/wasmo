@@ -23,6 +23,7 @@ class JournalAppTester : CoroutineTestInterceptor {
 
   override suspend fun intercept(testFunction: CoroutineTestFunction) {
     FakeSqlService(
+      scope = testFunction.scope,
       databaseName = "journal_test",
     ).use { sqlService ->
       val platform = FakePlatform(

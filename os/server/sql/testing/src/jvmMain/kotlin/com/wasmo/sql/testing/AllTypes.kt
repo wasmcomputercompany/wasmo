@@ -2,12 +2,13 @@
 
 package com.wasmo.sql.testing
 
+import dev.wasmo.brevity.receiveOrNull
 import kotlin.time.Instant
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import okio.ByteString
-import wit.wasmo.json.v0_1_0.JsonLiteral
 import wasmo.sql.SqlConnection
+import wit.wasmo.json.v0_1_0.JsonLiteral
 
 data class AllTypes(
   val valueBool: Boolean? = null,
@@ -79,7 +80,7 @@ suspend fun SqlConnection.selectFromAllTypes(): List<AllTypes> {
     ) {
     }.use { rowIterator ->
       while (true) {
-        val row = rowIterator.next() ?: break
+        val row = rowIterator.receiveOrNull() ?: break
         add(
           AllTypes(
             valueBool = row.getBool(0),

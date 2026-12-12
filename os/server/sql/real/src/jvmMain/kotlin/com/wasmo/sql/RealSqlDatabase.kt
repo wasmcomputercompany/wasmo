@@ -4,15 +4,17 @@ import com.wasmo.api.SqlExecuteStartedEvent
 import com.wasmo.events.EventListener
 import com.wasmo.support.closetracker.CloseListener
 import com.wasmo.support.closetracker.CloseTracker
+import dev.wasmo.brevity.Stream
+import dev.wasmo.brevity.trySend
 import io.vertx.core.buffer.Buffer
 import io.vertx.core.json.Json
 import io.vertx.pgclient.PgException
 import io.vertx.sqlclient.Row as VertxRow
-import io.vertx.sqlclient.RowIterator as VertxRowIterator
 import io.vertx.sqlclient.RowSet
 import io.vertx.sqlclient.SqlClient
 import io.vertx.sqlclient.Tuple
 import io.vertx.sqlclient.data.NullValue
+import io.vertx.sqlclient.desc.ColumnDescriptor
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.util.UUID
@@ -22,9 +24,10 @@ import kotlin.time.toKotlinInstant
 import kotlin.uuid.Uuid
 import kotlin.uuid.toJavaUuid
 import kotlin.uuid.toKotlinUuid
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
-import wasmo.sql.RowIterator
 import wasmo.sql.SqlBinder
 import wasmo.sql.SqlConnection
 import wasmo.sql.SqlDatabase
@@ -35,13 +38,15 @@ import wit.wasmo.sql.v0_1_0.SqlError
 import wit.wasmo.sql.v0_1_0.SqlRow as WasmoSqlRow
 import wit.wasmo.sql.v0_1_0.SqlValue
 
-fun PostgresqlClient.asSqlDatabase(): SqlDatabase =
+fun PostgresqlClient.asSqlDatabase(scope: CoroutineScope): SqlDatabase =
   RealSqlDatabase(
+    scope = scope,
     client = this,
     eventListener = eventListener,
   )
 
 internal class RealSqlDatabase(
+  private val scope: CoroutineScope,
   private val client: PostgresqlClient,
   private val closeListener: CloseListener? = null,
   private val eventListener: EventListener,
@@ -51,9 +56,9 @@ internal class RealSqlDatabase(
   override suspend fun newConnection(): SqlConnection {
     return closeTracker.track { closeListener ->
       RealSqlConnection(
+        scope = scope,
         sqlClient = client.connect(),
         closeListener = closeListener,
-        vertxRowMetadataHack = client.vertxRowMetadataHack,
         eventListener = eventListener,
       )
     }
@@ -67,9 +72,9 @@ internal class RealSqlDatabase(
 }
 
 internal class RealSqlConnection(
+  private val scope: CoroutineScope,
   override val sqlClient: SqlClient,
   private val closeListener: CloseListener,
-  private val vertxRowMetadataHack: VertxRowMetadataHack,
   private val eventListener: EventListener,
 ) : OsSqlConnection {
   private val closeTracker = CloseTracker()
@@ -84,15 +89,30 @@ internal class RealSqlConnection(
   override suspend fun executeQuery(
     sql: String,
     bindParameters: (SqlBinder.() -> Unit)?,
-  ) = preserveStackTrace {
+  ): Stream.Receiver<SqlRow> {
     val rowSet = executeInternal(sql, bindParameters)
-    RealRowIterator(vertxRowMetadataHack, rowSet.iterator())
+    val [sender, receiver] = Stream<SqlRow>()
+    val columnDescriptors = rowSet.columnDescriptors()
+    val iterator = rowSet.iterator()
+    scope.launch {
+      sender.use {
+        while (iterator.hasNext()) {
+          val row = iterator.next() ?: break
+          val sqlRow = vertxRowToWasmoSqlRow(columnDescriptors, row)
+          if (!sender.trySend(RealSqlRow(sqlRow))) break
+        }
+      }
+    }
+
+    return receiver
   }
 
   private suspend fun executeInternal(
     sql: String,
     bindParameters: (SqlBinder.() -> Unit)?,
   ): RowSet<VertxRow?> {
+    // TODO: use a collector to integrate this with coroutines and suspending
+
     try {
       val future = when {
         bindParameters != null -> {
@@ -179,41 +199,28 @@ internal class TupleBuilder : SqlBinder {
   fun build(): Tuple = Tuple.wrap(_values)
 }
 
-internal class RealRowIterator(
-  private val vertxRowMetadataHack: VertxRowMetadataHack,
-  private val delegate: VertxRowIterator<VertxRow?>,
-) : RowIterator {
-  override suspend fun next(): SqlRow? {
-    if (!delegate.hasNext()) return null
-    val row = delegate.next()!!
-    val wasmoRow = vertxRowToWasmoSqlRow(row)
-    return RealSqlRow(wasmoRow)
-  }
-
-  fun vertxRowToWasmoSqlRow(row: VertxRow): WasmoSqlRow {
-    val columnDescriptors = vertxRowMetadataHack.getColumnDescriptors(row)
-    val sqlValues = List(row.size()) { c ->
-      val value = row.get(Any::class.java, c) ?: return@List null
-      when (val typeName = columnDescriptors[c].typeName()) {
-        "BOOL" -> SqlValue.Bool(value as Boolean)
-        "INT4" -> SqlValue.S32(value as Int)
-        "INT8" -> SqlValue.S64(value as Long)
-        "FLOAT4" -> SqlValue.F32(value as Float)
-        "FLOAT8" -> SqlValue.F64(value as Double)
-        "TIMESTAMPTZ" -> SqlValue.Instant((value as OffsetDateTime).toInstant().toKotlinInstant())
-        "TEXT", "VARCHAR" -> SqlValue.String(value as String)
-        "BYTEA" -> SqlValue.Bytes((value as Buffer).bytes.toByteString())
-        "UUID" -> SqlValue.Uuid((value as UUID).toKotlinUuid())
-        "JSONB" -> SqlValue.Json(JsonLiteral(Json.CODEC.toString(value)))
-        else -> error("value type not implemented: $typeName")
-      }
+private fun vertxRowToWasmoSqlRow(
+  columnDescriptors: List<ColumnDescriptor>,
+  row: VertxRow,
+): WasmoSqlRow {
+  val sqlValues = List(row.size()) { c ->
+    val value = row.get(Any::class.java, c) ?: return@List null
+    when (val typeName = columnDescriptors[c].typeName()) {
+      "BOOL" -> SqlValue.Bool(value as Boolean)
+      "INT4" -> SqlValue.S32(value as Int)
+      "INT8" -> SqlValue.S64(value as Long)
+      "FLOAT4" -> SqlValue.F32(value as Float)
+      "FLOAT8" -> SqlValue.F64(value as Double)
+      "TIMESTAMPTZ" -> SqlValue.Instant((value as OffsetDateTime).toInstant().toKotlinInstant())
+      "TEXT", "VARCHAR" -> SqlValue.String(value as String)
+      "BYTEA" -> SqlValue.Bytes((value as Buffer).bytes.toByteString())
+      "UUID" -> SqlValue.Uuid((value as UUID).toKotlinUuid())
+      "JSONB" -> SqlValue.Json(JsonLiteral(Json.CODEC.toString(value)))
+      else -> error("value type not implemented: $typeName")
     }
-
-    return WasmoSqlRow(sqlValues)
   }
 
-  override fun close() {
-  }
+  return WasmoSqlRow(sqlValues)
 }
 
 internal class RealSqlRow(

@@ -3,11 +3,12 @@ package wasmo.sql
 import com.wasmo.identifiers.Secret
 import com.wasmo.sql.PostgresqlClient
 import com.wasmo.sql.RealOsDatabaseInitializer
-import com.wasmo.sql.VertxRowMetadataHack
 import com.wasmo.sql.WasmoPostgresqlConfig
 import com.wasmo.sql.asSqlDatabase
+import kotlinx.coroutines.CoroutineScope
 
 class FakeSqlService(
+  val scope: CoroutineScope,
   val databaseName: String,
 ) : SqlService {
   /** Cached instance so [getOrCreate] is idempotent. */
@@ -32,7 +33,6 @@ class FakeSqlService(
     )
 
     val clientFactory = PostgresqlClient.Factory(
-      vertxRowMetadataHack = VertxRowMetadataHack(),
       eventListener = { },
     )
     RealOsDatabaseInitializer(clientFactory, config).apply {
@@ -43,7 +43,7 @@ class FakeSqlService(
     val client = clientFactory
       .connect(config.os)
 
-    val result = client.asSqlDatabase()
+    val result = client.asSqlDatabase(scope)
     sqlDatabase = result
     return result
   }

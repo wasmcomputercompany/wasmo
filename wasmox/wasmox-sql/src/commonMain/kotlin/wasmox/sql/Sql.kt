@@ -1,7 +1,8 @@
 package wasmox.sql
 
+import dev.wasmo.brevity.Stream
+import dev.wasmo.brevity.receiveOrNull
 import okio.use
-import wasmo.sql.RowIterator
 import wasmo.sql.SqlConnection
 import wasmo.sql.SqlDatabase
 import wasmo.sql.SqlException
@@ -74,31 +75,31 @@ internal class RealSqlTransaction(
   }
 }
 
-suspend fun <T> RowIterator.list(mapper: SqlRow.() -> T): List<T> {
+suspend fun <T> Stream.Receiver<SqlRow>.list(mapper: SqlRow.() -> T): List<T> {
   use {
     return buildList {
       while (true) {
-        val row = next() ?: break
+        val row = receiveOrNull() ?: break
         add(mapper(row))
       }
     }
   }
 }
 
-suspend fun <T> RowIterator.single(mapper: SqlRow.() -> T): T {
+suspend fun <T> Stream.Receiver<SqlRow>.single(mapper: SqlRow.() -> T): T {
   use {
-    val row = next() ?: error("expected one element but was none")
+    val row = receiveOrNull() ?: error("expected one element but was none")
     val result = mapper(row)
-    check(next() == null) { "expected one element but was multiple " }
+    check(receiveOrNull() == null) { "expected one element but was multiple " }
     return result
   }
 }
 
-suspend fun <T> RowIterator.singleOrNull(mapper: SqlRow.() -> T): T? {
+suspend fun <T> Stream.Receiver<SqlRow>.singleOrNull(mapper: SqlRow.() -> T): T? {
   use {
-    val row = next() ?: return null
+    val row = receiveOrNull() ?: return null
     val result = mapper(row)
-    check(next() == null) { "expected at most one element but was multiple " }
+    check(receiveOrNull() == null) { "expected at most one element but was multiple " }
     return result
   }
 }

@@ -10,7 +10,6 @@ import com.wasmo.permits.PermitService
 import com.wasmo.sql.PostgresqlClient
 import com.wasmo.sql.ProvisioningDb
 import com.wasmo.sql.RealOsDatabaseInitializer
-import com.wasmo.sql.VertxRowMetadataHack
 import com.wasmo.sql.WasmoPostgresqlConfig
 import com.wasmo.sql.asSqlDatabase
 import com.wasmo.sql.testing.ProjectPrefix
@@ -113,7 +112,6 @@ class ServiceTester : CoroutineTestInterceptor {
 
     val prefix = ProjectPrefix.detect()
     val clientFactory = PostgresqlClient.Factory(
-      vertxRowMetadataHack = VertxRowMetadataHack(),
       eventListener = {},
     )
     val postgresqlConfig = testPostgresqlConfig(prefix)
@@ -134,9 +132,9 @@ class ServiceTester : CoroutineTestInterceptor {
           dangerouslyClearAbsurdSchema()
         }
 
-        val wasmoDb = wasmoDbClient.asSqlDatabase()
+        val wasmoDb = wasmoDbClient.asSqlDatabase(testFunction.scope)
         val provisioningDb = ProvisioningDb(
-          provisioningDb = provisioningDbClient.asSqlDatabase(),
+          provisioningDb = provisioningDbClient.asSqlDatabase(testFunction.scope),
         )
 
         intercept(

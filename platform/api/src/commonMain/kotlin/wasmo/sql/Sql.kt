@@ -1,9 +1,7 @@
-@file:OptIn(ExperimentalUuidApi::class)
-
 package wasmo.sql
 
+import dev.wasmo.brevity.Stream
 import kotlin.time.Instant
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import okio.ByteString
 import okio.Closeable
@@ -39,7 +37,7 @@ interface SqlConnection : Closeable {
   suspend fun executeQuery(
     @Language("SQL") sql: String,
     bindParameters: (SqlBinder.() -> Unit)? = null,
-  ): RowIterator
+  ): Stream.Receiver<SqlRow>
 }
 
 open class SqlException(
@@ -77,11 +75,6 @@ fun SqlError(
   line = line,
   routine = routine,
 )
-
-interface RowIterator : Closeable {
-  /** Returns null if there is no next row. */
-  suspend fun next(): SqlRow?
-}
 
 interface SqlRow {
   fun getBool(index: Int): Boolean?
