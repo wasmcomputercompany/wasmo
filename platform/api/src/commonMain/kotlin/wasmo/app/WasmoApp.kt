@@ -1,6 +1,6 @@
 package wasmo.app
 
-import wasmo.http.HttpService
+import wit.wasmo.http.v0_1_0.HttpService
 import wit.wasmo.jobs.v0_1_0.JobHandlerFactory
 
 abstract class WasmoApp {
