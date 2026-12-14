@@ -38,7 +38,7 @@ world wasmo {
   import wasmo:sql/sql-database-factory@0.1.0;
 
   /// Data transfer.
-  import wasmo:transfer-service/transfer-service@0.1.0;
+  import wasmo:transfers/transfer-service@0.1.0;
 
   /// Invoked after an app is first installed, and after each version update.
   export after-install: func(
