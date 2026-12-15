@@ -19,5 +19,11 @@ kotlin {
         implementation(projects.platform.api)
       }
     }
+    val jvmTest by getting {
+      dependencies {
+        implementation(libs.kotlinx.coroutines.test)
+        implementation(projects.os.server.testing)
+      }
+    }
   }
 }
