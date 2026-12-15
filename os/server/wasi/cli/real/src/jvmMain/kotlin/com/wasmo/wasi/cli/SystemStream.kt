@@ -1,4 +1,4 @@
-package com.wasmo.wasi
+package com.wasmo.wasi.cli
 
 import dev.wasmo.brevity.Future
 import dev.wasmo.brevity.Result
