@@ -9,7 +9,7 @@ import com.wasmo.identifiers.InstalledAppId
 import com.wasmo.identifiers.InstalledAppScope
 import com.wasmo.identifiers.WasmoFileAddress
 import com.wasmo.transfers.RealTransferService
-import com.wasmo.wasi.WasiService
+import com.wasmo.wasi.cli.WasiCliOutputService
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.GraphExtension
 import dev.zacsweers.metro.Provides
@@ -82,7 +82,7 @@ interface InstalledAppServiceGraph {
   @SingleIn(InstalledAppScope::class)
   fun provideWasmoHost(
     @ForInstalledApp scope: CoroutineScope,
-    @ForInstalledApp wasiService: WasiService,
+    @ForInstalledApp wasiService: WasiCliOutputService,
   ): Wasmo.Host = RealWasmoHost(
     stderr = wasiService.stderr(scope, System.err.sink()),
     stdout = wasiService.stdout(scope, System.err.sink()),

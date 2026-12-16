@@ -15,8 +15,14 @@ kotlin {
         implementation(libs.brevity)
         implementation(libs.kotlinx.coroutines.core)
         implementation(libs.okio)
-        implementation(projects.os.server.wasi.api)
+        implementation(projects.os.server.wasi.cli.api)
         implementation(projects.platform.api)
+      }
+    }
+    val jvmTest by getting {
+      dependencies {
+        implementation(libs.kotlinx.coroutines.test)
+        implementation(projects.os.server.testing)
       }
     }
   }

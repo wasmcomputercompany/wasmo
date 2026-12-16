@@ -1,9 +1,9 @@
-package com.wasmo.wasi
+package com.wasmo.wasi.cli
 
 import kotlinx.coroutines.CoroutineScope
 import okio.Sink
 
-class RealWasiService : WasiService {
+class RealWasiCliOutputService : WasiCliOutputService {
   override fun stdout(
     scope: CoroutineScope,
     delegate: Sink,

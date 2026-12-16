@@ -1,11 +1,11 @@
-package com.wasmo.wasi
+package com.wasmo.wasi.cli
 
 import kotlinx.coroutines.CoroutineScope
 import okio.Sink
 import wit.wasi.cli.v0_3_0.Stderr
 import wit.wasi.cli.v0_3_0.Stdout
 
-interface WasiService {
+interface WasiCliOutputService {
   fun stdout(
     scope: CoroutineScope,
     delegate: Sink,
