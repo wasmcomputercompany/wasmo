@@ -3,9 +3,10 @@ package com.wasmo.wasi.cli
 import kotlinx.coroutines.CoroutineScope
 import okio.Sink
 import wit.wasi.cli.v0_3_0.Stderr
+import wit.wasi.cli.v0_3_0.Stdin
 import wit.wasi.cli.v0_3_0.Stdout
 
-interface WasiCliOutputService {
+interface WasiCliService {
   fun stdout(
     scope: CoroutineScope,
     delegate: Sink,
@@ -15,4 +16,8 @@ interface WasiCliOutputService {
     scope: CoroutineScope,
     delegate: Sink,
   ): Stderr
+
+  fun stdin(
+    scope: CoroutineScope,
+  ): Stdin
 }

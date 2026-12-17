@@ -33,6 +33,7 @@ import com.wasmo.sql.SqlServiceBindings
 import com.wasmo.sql.WasmoPostgresqlConfig
 import com.wasmo.stripe.StripeBindings
 import com.wasmo.stripe.StripeCredentials
+import com.wasmo.wasi.cli.WasiBindings
 import com.wasmo.website.WebsiteBindings
 import com.wasmo.wiring.ObjectStoreBindings
 import com.wasmo.wiring.ServiceBindings
@@ -65,6 +66,7 @@ import wasmo.sql.SqlDatabase
     SqlServiceBindings::class,
     StripeBindings::class,
     WebsiteBindings::class,
+    WasiBindings::class,
   ],
 )
 internal interface HostedGraph {

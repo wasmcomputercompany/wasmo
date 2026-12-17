@@ -6,5 +6,5 @@ import dev.zacsweers.metro.Binds
 @BindingContainer
 abstract class WasiBindings {
   @Binds
-  abstract fun bindWasiService(real: RealWasiCliOutputService): WasiCliOutputService
+  abstract fun bindWasiService(real: RealWasiCliService): WasiCliService
 }
