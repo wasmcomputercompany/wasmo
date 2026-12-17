@@ -28,11 +28,9 @@ import wit.wasmo.uuid.v0_1_0.Types as UuidTypes
 class RealWasmoHost(
   override val stderr: Stderr,
   override val stdout: Stdout,
-) : Wasmo.Host {
+  override val stdin: Stdin,
   override val environment: Environment
-    get() = TODO("Not yet implemented")
-  override val stdin: Stdin
-    get() = TODO("Not yet implemented")
+) : Wasmo.Host {
   override val monotonicClock: MonotonicClock
     get() = TODO("Not yet implemented")
   override val systemClock: SystemClock
