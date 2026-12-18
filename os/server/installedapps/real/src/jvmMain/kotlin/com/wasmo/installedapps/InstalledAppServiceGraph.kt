@@ -9,7 +9,7 @@ import com.wasmo.identifiers.InstalledAppId
 import com.wasmo.identifiers.InstalledAppScope
 import com.wasmo.identifiers.WasmoFileAddress
 import com.wasmo.transfers.RealTransferService
-import com.wasmo.wasi.cli.WasiCliOutputService
+import com.wasmo.wasi.cli.WasiCliService
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.GraphExtension
 import dev.zacsweers.metro.Provides
@@ -19,6 +19,7 @@ import okio.sink
 import wasmo.app.Platform
 import wasmo.objectstore.ScopedObjectStore
 import wasmo.sql.SqlService
+import wit.wasi.cli.v0_3_0.Environment
 import wit.wasmo.http.v0_1_0.HttpService
 import wit.wasmo.jobs.v0_1_0.JobQueueFactory
 import wit.wasmo.objectstore.v0_1_0.ObjectStore
@@ -82,11 +83,19 @@ interface InstalledAppServiceGraph {
   @SingleIn(InstalledAppScope::class)
   fun provideWasmoHost(
     @ForInstalledApp scope: CoroutineScope,
-    @ForInstalledApp wasiService: WasiCliOutputService,
+    wasiService: WasiCliService,
+    environment: Environment
   ): Wasmo.Host = RealWasmoHost(
     stderr = wasiService.stderr(scope, System.err.sink()),
     stdout = wasiService.stdout(scope, System.err.sink()),
+    stdin = wasiService.stdin(scope),
+    environment = environment,
   )
+
+  // TODO: Make this a per-app scoped binding rather than OS wide once we have a WASM runner.
+  @Binds
+  @ForInstalledApp
+  fun bindScope(real: CoroutineScope): CoroutineScope
 
   @Binds
   @ForInstalledApp
