@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalUuidApi::class)
-
 package com.wasmo.sql
 
 import app.cash.burst.InterceptTest
@@ -25,7 +23,6 @@ import com.wasmo.sql.testing.updateBalances
 import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.time.Instant
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.test.runTest
 import okio.ByteString
