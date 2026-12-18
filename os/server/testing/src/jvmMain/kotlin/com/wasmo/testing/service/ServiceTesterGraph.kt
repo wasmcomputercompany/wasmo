@@ -32,6 +32,7 @@ import com.wasmo.testing.client.ClientTester
 import com.wasmo.testing.events.TestEventListener
 import com.wasmo.usernames.UsernameBindings
 import com.wasmo.wasi.cli.WasiCliBindings
+import com.wasmo.wasi.clocks.WasiClockBindings
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
 import kotlinx.coroutines.CoroutineScope
@@ -57,6 +58,7 @@ import wasmo.time.FakeClock
     ServiceTesterBindings::class,
     UsernameBindings::class,
     WasiCliBindings::class,
+    WasiClockBindings::class,
   ],
 )
 interface ServiceTesterGraph {

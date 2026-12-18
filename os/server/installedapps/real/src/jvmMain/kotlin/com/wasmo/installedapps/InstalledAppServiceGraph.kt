@@ -20,6 +20,8 @@ import wasmo.app.Platform
 import wasmo.objectstore.ScopedObjectStore
 import wasmo.sql.SqlService
 import wit.wasi.cli.v0_3_0.Environment
+import wit.wasi.clocks.v0_3_0.MonotonicClock
+import wit.wasi.clocks.v0_3_0.SystemClock
 import wit.wasmo.http.v0_1_0.HttpService
 import wit.wasmo.jobs.v0_1_0.JobQueueFactory
 import wit.wasmo.objectstore.v0_1_0.ObjectStore
@@ -84,12 +86,16 @@ interface InstalledAppServiceGraph {
   fun provideWasmoHost(
     @ForInstalledApp scope: CoroutineScope,
     wasiService: WasiCliService,
-    environment: Environment
+    environment: Environment,
+    systemClock: SystemClock,
+    monotonicClock: MonotonicClock,
   ): Wasmo.Host = RealWasmoHost(
     stderr = wasiService.stderr(scope, System.err.sink()),
     stdout = wasiService.stdout(scope, System.err.sink()),
     stdin = wasiService.stdin(scope),
     environment = environment,
+    systemClock = systemClock,
+    monotonicClock = monotonicClock,
   )
 
   // TODO: Make this a per-app scoped binding rather than OS wide once we have a WASM runner.
