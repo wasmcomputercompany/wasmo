@@ -1,6 +1,6 @@
 [versions]
 assertk = "0.28.1"
-brevity = "0.8.0"
+brevity = "0.9.0"
 bouncycastle = "1.85.2"
 burst = "2.14.0"
 chicory = "1.7.5"
@@ -35,6 +35,7 @@ assertk = { module = "com.willowtreeapps.assertk:assertk", version.ref = "assert
 # For a pure-Java implementation of Argon2
 bouncycastle = { module = "org.bouncycastle:bcprov-jdk18on", version.ref="bouncycastle" }
 brevity = { module = "dev.wasmo.brevity:brevity", version.ref = "brevity" }
+brevity-testing = { module = "dev.wasmo.brevity:brevity-testing", version.ref = "brevity" }
 burst-coroutines = { module = "app.cash.burst:burst-coroutines", version.ref = "burst" }
 chicory-runtime = { module = "com.dylibso.chicory:runtime", version.ref = "chicory" }
 chicory-wabt = { module = "com.dylibso.chicory:wabt", version.ref = "chicory" }
