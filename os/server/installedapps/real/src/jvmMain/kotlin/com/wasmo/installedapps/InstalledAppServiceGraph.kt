@@ -87,15 +87,10 @@ interface InstalledAppServiceGraph {
     environment: Environment
   ): Wasmo.Host = RealWasmoHost(
     stderr = wasiService.stderr(scope, System.err.sink()),
-    stdout = wasiService.stdout(scope, System.err.sink()),
+    stdout = wasiService.stdout(scope, System.out.sink()),
     stdin = wasiService.stdin(scope),
     environment = environment,
   )
-
-  // TODO: Make this a per-app scoped binding rather than OS wide once we have a WASM runner.
-  @Binds
-  @ForInstalledApp
-  fun bindScope(real: CoroutineScope): CoroutineScope
 
   @Binds
   @ForInstalledApp
@@ -115,6 +110,7 @@ interface InstalledAppServiceGraph {
   @GraphExtension.Factory
   interface Factory {
     fun create(
+      @Provides @ForInstalledApp scope: CoroutineScope,
       @Provides computerSlug: ComputerSlug,
       @Provides installedApp: DbInstalledApp,
       @Provides appManifestLoader: AppManifestLoader,

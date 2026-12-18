@@ -27,9 +27,9 @@ import com.wasmo.testing.apps.SampleApps
 import com.wasmo.testing.client.ClientTester
 import com.wasmo.testing.events.TestEventListener
 import dev.wasmo.absurd.dangerouslyClearAbsurdSchema
+import dev.wasmo.brevity.ExecutorHostThread
 import dev.zacsweers.metro.createGraphFactory
 import kotlin.time.Duration.Companion.minutes
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
@@ -162,7 +162,8 @@ class ServiceTester : CoroutineTestInterceptor {
     // Use a custom, non-test dispatcher because the PostgreSQL dispatcher client suspends
     // waiting on I/O, and the test dispatchers don't like that. Set a timeout of 5 minutes,
     // otherwise we get timeouts when doing interactive development.
-    withContext(Dispatchers.Default) {
+    val executorHostThread = ExecutorHostThread("ServiceTester")
+    withContext(executorHostThread.dispatcher) {
       withTimeout(5.minutes) {
         val serviceTesterGraphFactory = createGraphFactory<ServiceTesterGraph.Factory>()
         coroutineScope {
@@ -171,6 +172,7 @@ class ServiceTester : CoroutineTestInterceptor {
             postgresqlConfig = postgresqlConfig,
             provisioningDb = provisioningDb,
             coroutineScope = this,
+            hostThread = executorHostThread,
             fileSystem = fileSystem,
             testDirectory = testDirectory,
             hashingPepper = HashingPepper("pepper for tests".encodeUtf8()), // 16 bytes

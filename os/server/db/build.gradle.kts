@@ -12,6 +12,7 @@ kotlin {
   sourceSets {
     val jvmMain by getting {
       dependencies {
+        implementation(libs.brevity)
         implementation(libs.commons.dbcp2)
         implementation(libs.kotlinx.coroutines.core)
         implementation(libs.kotlinx.serialization.core)
