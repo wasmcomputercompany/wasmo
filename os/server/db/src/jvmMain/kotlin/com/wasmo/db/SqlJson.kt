@@ -2,7 +2,8 @@ package com.wasmo.db
 
 import com.wasmo.api.WasmoJson
 import wasmo.sql.SqlBinder
-import wasmo.sql.SqlRow
+import wasmo.sql.getString
+import wit.wasmo.sql.v0_1_0.SqlRow
 
 
 inline fun <reified T> SqlBinder.bindJson(index: Int, value: T) {

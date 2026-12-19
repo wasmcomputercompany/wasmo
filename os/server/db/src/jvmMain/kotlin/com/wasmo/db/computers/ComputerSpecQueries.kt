@@ -14,6 +14,9 @@ import com.wasmo.identifiers.ComputerSlug
 import com.wasmo.identifiers.ComputerSpecId
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
+import wasmo.sql.getInstant
+import wasmo.sql.getS64
+import wasmo.sql.getString
 import wasmox.sql.single
 import wasmox.sql.singleOrNull
 

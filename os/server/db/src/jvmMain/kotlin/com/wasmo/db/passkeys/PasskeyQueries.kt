@@ -9,9 +9,11 @@ import com.wasmo.identifiers.AccountId
 import com.wasmo.passkeys.RegistrationRecord
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
-import wasmo.sql.SqlRow
+import wasmo.sql.getInstant
+import wasmo.sql.getString
 import wasmox.sql.list
 import wasmox.sql.singleOrNull
+import wit.wasmo.sql.v0_1_0.SqlRow
 
 context(connection: SqlConnection)
 suspend fun findPasskeyByPasskeyId(passkey_id: String): DbPasskey? {
