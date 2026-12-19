@@ -1,5 +1,6 @@
 package com.wasmo.sql.testing
 
+import dev.wasmo.brevity.receiveOrNull
 import wasmo.sql.SqlConnection
 
 suspend fun SqlConnection.createTableBalances() {
@@ -36,7 +37,7 @@ suspend fun SqlConnection.allBalances(): List<Balance> {
   return buildList {
     executeQuery("""SELECT id, amount FROM Balances""").use { rowIterator ->
       while (true) {
-        val row = rowIterator.next() ?: break
+        val row = rowIterator.receiveOrNull() ?: break
         add(
           Balance(
             id = row.getString(0)!!,

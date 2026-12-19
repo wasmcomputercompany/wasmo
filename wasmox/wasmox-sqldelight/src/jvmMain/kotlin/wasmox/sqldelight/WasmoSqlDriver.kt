@@ -8,8 +8,9 @@ import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlPreparedStatement
 import app.cash.sqldelight.driver.r2dbc.R2dbcCursor
 import app.cash.sqldelight.driver.r2dbc.R2dbcPreparedStatement
+import dev.wasmo.brevity.Stream
+import dev.wasmo.brevity.receiveOrNull
 import okio.ByteString.Companion.toByteString
-import wasmo.sql.RowIterator
 import wasmo.sql.SqlBinder
 import wasmo.sql.SqlDatabase
 import wasmo.sql.SqlRow
@@ -127,12 +128,12 @@ private class WasmoPreparedStatement(
 }
 
 private class WasmoSqlCursor(
-  private val rowIterator: RowIterator,
+  private val stream: Stream.Receiver<SqlRow>,
 ) : SqlCursor, R2dbcCursor {
   private var row: SqlRow? = null
 
   override fun next() = QueryResult.AsyncValue {
-    val row = rowIterator.next()
+    val row = stream.receiveOrNull()
     this@WasmoSqlCursor.row = row
     row != null
   }

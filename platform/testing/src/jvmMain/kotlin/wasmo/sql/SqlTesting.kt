@@ -6,9 +6,12 @@ import com.wasmo.sql.RealOsDatabaseInitializer
 import com.wasmo.sql.VertxRowMetadataHack
 import com.wasmo.sql.WasmoPostgresqlConfig
 import com.wasmo.sql.asSqlDatabase
+import dev.wasmo.brevity.testing.TestHostThread
+import kotlinx.coroutines.test.TestScope
 
 class FakeSqlService(
   val databaseName: String,
+  val testScope: TestScope,
 ) : SqlService {
   /** Cached instance so [getOrCreate] is idempotent. */
   private var sqlDatabase: SqlDatabase? = null
@@ -43,7 +46,10 @@ class FakeSqlService(
     val client = clientFactory
       .connect(config.os)
 
-    val result = client.asSqlDatabase()
+    val result = client.asSqlDatabase(
+      coroutineScope = testScope,
+      dispatcher = context(testScope) { TestHostThread().dispatcher },
+    )
     sqlDatabase = result
     return result
   }
