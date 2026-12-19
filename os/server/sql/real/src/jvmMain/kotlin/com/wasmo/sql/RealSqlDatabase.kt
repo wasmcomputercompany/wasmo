@@ -25,7 +25,6 @@ import kotlin.uuid.toJavaUuid
 import kotlin.uuid.toKotlinUuid
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
@@ -100,7 +99,6 @@ internal class RealSqlConnection(
     sql: String,
     bindParameters: (SqlBinder.() -> Unit)?,
   ): Stream.Receiver<SqlRow> {
-    coroutineScope.ensureActive()
     val rowSet = executeInternal(sql, bindParameters)
 
     val [sender, receiver] = Stream<SqlRow>()
