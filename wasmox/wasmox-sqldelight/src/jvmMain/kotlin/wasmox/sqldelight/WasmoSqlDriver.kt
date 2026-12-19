@@ -13,7 +13,12 @@ import dev.wasmo.brevity.receiveOrNull
 import okio.ByteString.Companion.toByteString
 import wasmo.sql.SqlBinder
 import wasmo.sql.SqlDatabase
-import wasmo.sql.SqlRow
+import wasmo.sql.getBool
+import wasmo.sql.getBytes
+import wasmo.sql.getF64
+import wasmo.sql.getS64
+import wasmo.sql.getString
+import wit.wasmo.sql.v0_1_0.SqlRow
 
 fun SqlDatabase.driver(): SqlDriver = WasmoSqlDriver(this)
 

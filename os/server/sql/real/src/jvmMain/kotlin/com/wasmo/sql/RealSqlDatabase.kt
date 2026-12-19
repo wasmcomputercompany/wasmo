@@ -32,10 +32,9 @@ import wasmo.sql.SqlBinder
 import wasmo.sql.SqlConnection
 import wasmo.sql.SqlDatabase
 import wasmo.sql.SqlException
-import wasmo.sql.SqlRow
 import wit.wasmo.json.v0_1_0.JsonLiteral
 import wit.wasmo.sql.v0_1_0.SqlError
-import wit.wasmo.sql.v0_1_0.SqlRow as WasmoSqlRow
+import wit.wasmo.sql.v0_1_0.SqlRow
 import wit.wasmo.sql.v0_1_0.SqlValue
 
 fun PostgresqlClient.asSqlDatabase(
@@ -105,7 +104,7 @@ internal class RealSqlConnection(
     coroutineScope.launch(dispatcher) {
       sender.use {
         for (row in rowSet) {
-          val row = RealSqlRow(vertxRowToWasmoSqlRow(row!!))
+          val row = vertxRowToWasmoSqlRow(row!!)
           if (!sender.trySend(row)) break
         }
       }
@@ -140,7 +139,7 @@ internal class RealSqlConnection(
     }
   }
 
-  private fun vertxRowToWasmoSqlRow(row: VertxRow): WasmoSqlRow {
+  private fun vertxRowToWasmoSqlRow(row: VertxRow): SqlRow {
     val columnDescriptors = vertxRowMetadataHack.getColumnDescriptors(row)
     val sqlValues = List(row.size()) { c ->
       val value = row.get(Any::class.java, c) ?: return@List null
@@ -159,7 +158,7 @@ internal class RealSqlConnection(
       }
     }
 
-    return WasmoSqlRow(sqlValues)
+    return SqlRow(sqlValues)
   }
 
   override fun close() {
@@ -224,42 +223,6 @@ internal class TupleBuilder : SqlBinder {
   }
 
   fun build(): Tuple = Tuple.wrap(_values)
-}
-
-internal class RealSqlRow(
-  private val delegate: WasmoSqlRow,
-) : SqlRow {
-  override fun getBool(index: Int) =
-    (delegate.value[index] as? SqlValue.Bool)?.value
-
-  override fun getS32(index: Int) =
-    (delegate.value[index] as? SqlValue.S32)?.value
-
-  override fun getS64(index: Int) =
-    (delegate.value[index] as? SqlValue.S64)?.value
-
-  override fun getF32(index: Int) =
-    (delegate.value[index] as? SqlValue.F32)?.value
-
-  override fun getF64(index: Int) =
-    (delegate.value[index] as? SqlValue.F64)?.value
-
-  override fun getInstant(index: Int) =
-    (delegate.value[index] as? SqlValue.Instant)?.value
-
-  override fun getString(index: Int) =
-    (delegate.value[index] as? SqlValue.String)?.value
-
-  override fun getBytes(index: Int) =
-    (delegate.value[index] as? SqlValue.Bytes)?.value
-
-  override fun getUuid(index: Int) =
-    (delegate.value[index] as? SqlValue.Uuid)?.value
-
-  override fun getJson(index: Int): JsonLiteral? {
-    val value = (delegate.value[index] as? SqlValue.Json)?.value ?: return null
-    return JsonLiteral(value.value)
-  }
 }
 
 private fun PgException.toSqlException() = SqlException(

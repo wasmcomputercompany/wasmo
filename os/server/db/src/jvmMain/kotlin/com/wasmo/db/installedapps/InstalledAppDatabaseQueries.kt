@@ -9,11 +9,12 @@ import com.wasmo.identifiers.DatabaseSlug
 import com.wasmo.identifiers.InstalledAppDatabaseId
 import com.wasmo.identifiers.InstalledAppId
 import kotlin.time.Instant
-import okio.ByteString
 import wasmo.sql.SqlConnection
-import wasmo.sql.SqlRow
+import wasmo.sql.getInstant
+import wasmo.sql.getS64
 import wasmox.sql.list
 import wasmox.sql.single
+import wit.wasmo.sql.v0_1_0.SqlRow
 
 context(connection: SqlConnection)
 suspend fun insertInstalledAppDatabase(

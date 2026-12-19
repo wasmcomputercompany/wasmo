@@ -3,9 +3,11 @@ package com.wasmo.db.schemaversion
 import com.wasmo.db.getSchemaVersionId
 import okio.ByteString
 import wasmo.sql.SqlConnection
-import wasmo.sql.SqlRow
+import wasmo.sql.getBytes
+import wasmo.sql.getS64
 import wasmox.sql.SqlTransaction
 import wasmox.sql.single
+import wit.wasmo.sql.v0_1_0.SqlRow
 
 // id (primary key) of the one and only row that's ever in the table
 private const val DB_SCHEMA_VERSION_ID = 1
