@@ -10,6 +10,7 @@ import dev.wasmo.brevity.receiveOrNull
 import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
 import wasmo.sql.SqlDatabase
+import wasmo.sql.getString
 
 class InstalledAppSqlServiceTest {
   @InterceptTest

@@ -6,6 +6,8 @@ import com.wasmo.db.getCookieId
 import com.wasmo.identifiers.AccountId
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
+import wasmo.sql.getInstant
+import wasmo.sql.getString
 import wasmox.sql.singleOrNull
 
 context(connection: SqlConnection)

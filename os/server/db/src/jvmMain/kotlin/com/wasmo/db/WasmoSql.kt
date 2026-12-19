@@ -3,7 +3,6 @@ package com.wasmo.db
 import com.wasmo.identifiers.AccountId
 import com.wasmo.identifiers.AppSlug
 import com.wasmo.identifiers.ComputerAccessId
-import com.wasmo.identifiers.SubscriptionPeriodId
 import com.wasmo.identifiers.ComputerId
 import com.wasmo.identifiers.ComputerSlug
 import com.wasmo.identifiers.ComputerSpecId
@@ -19,13 +18,16 @@ import com.wasmo.identifiers.PasswordDigestId
 import com.wasmo.identifiers.PermitId
 import com.wasmo.identifiers.SchemaVersionId
 import com.wasmo.identifiers.StripeCustomerId
+import com.wasmo.identifiers.SubscriptionPeriodId
 import com.wasmo.identifiers.UserId
 import com.wasmo.identifiers.UsernameId
 import com.wasmo.identifiers.UsernameSlug
 import com.wasmo.identifiers.WasmoFileAddress
 import com.wasmo.identifiers.WasmoFileAddress.Companion.toWasmoFileAddress
 import wasmo.sql.SqlBinder
-import wasmo.sql.SqlRow
+import wasmo.sql.getS64
+import wasmo.sql.getString
+import wit.wasmo.sql.v0_1_0.SqlRow
 
 fun SqlBinder.bindAccountId(index: Int, value: AccountId?) = bindS64(index, value?.id)
 fun SqlBinder.bindAppSlug(index: Int, value: AppSlug?) = bindString(index, value?.value)

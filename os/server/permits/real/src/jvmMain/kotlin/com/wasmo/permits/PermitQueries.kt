@@ -5,10 +5,13 @@ import com.wasmo.identifiers.PermitId
 import com.wasmo.identifiers.PermitType
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
-import wasmo.sql.SqlRow
+import wasmo.sql.getInstant
+import wasmo.sql.getS64
+import wasmo.sql.getString
 import wasmox.sql.list
 import wasmox.sql.single
 import wasmox.sql.singleOrNull
+import wit.wasmo.sql.v0_1_0.SqlRow
 
 /**
  * Returns up to [RateLimit.count] permits since `(now - [RateLimit.duration])`. If this result is

@@ -5,6 +5,16 @@ import kotlin.time.Instant
 import kotlin.uuid.Uuid
 import okio.ByteString
 import wasmo.sql.SqlConnection
+import wasmo.sql.getBool
+import wasmo.sql.getBytes
+import wasmo.sql.getF32
+import wasmo.sql.getF64
+import wasmo.sql.getInstant
+import wasmo.sql.getJson
+import wasmo.sql.getS32
+import wasmo.sql.getS64
+import wasmo.sql.getString
+import wasmo.sql.getUuid
 import wit.wasmo.json.v0_1_0.JsonLiteral
 
 data class AllTypes(

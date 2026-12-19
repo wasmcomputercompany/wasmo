@@ -6,7 +6,7 @@ import okio.use
 import wasmo.sql.SqlConnection
 import wasmo.sql.SqlDatabase
 import wasmo.sql.SqlException
-import wasmo.sql.SqlRow
+import wit.wasmo.sql.v0_1_0.SqlRow
 
 suspend fun <T> SqlDatabase.transaction(
   attemptCount: Int = 1,

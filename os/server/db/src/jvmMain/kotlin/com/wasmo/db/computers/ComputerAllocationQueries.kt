@@ -1,16 +1,19 @@
 package com.wasmo.db.computers
 
-import com.wasmo.db.bindSubscriptionPeriodId
 import com.wasmo.db.bindComputerId
 import com.wasmo.db.bindStripeCustomerId
-import com.wasmo.db.getSubscriptionPeriodId
+import com.wasmo.db.bindSubscriptionPeriodId
 import com.wasmo.db.getComputerId
 import com.wasmo.db.getStripeCustomerId
-import com.wasmo.identifiers.SubscriptionPeriodId
+import com.wasmo.db.getSubscriptionPeriodId
 import com.wasmo.identifiers.ComputerId
 import com.wasmo.identifiers.StripeCustomerId
+import com.wasmo.identifiers.SubscriptionPeriodId
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
+import wasmo.sql.getInstant
+import wasmo.sql.getS32
+import wasmo.sql.getString
 import wasmox.sql.singleOrNull
 
 context(connection: SqlConnection)

@@ -7,6 +7,8 @@ import okio.ByteString
 import okio.Closeable
 import wit.wasmo.json.v0_1_0.JsonLiteral
 import wit.wasmo.sql.v0_1_0.SqlError as WitSqlError
+import wit.wasmo.sql.v0_1_0.SqlRow
+import wit.wasmo.sql.v0_1_0.SqlValue
 
 /**
  * Creates PostgreSQL databases and executes writes and reads on them.
@@ -76,22 +78,27 @@ fun SqlError(
   routine = routine,
 )
 
-interface RowIterator : Closeable {
-  /** Returns null if there is no next row. */
-  suspend fun next(): SqlRow?
-}
+fun SqlRow.getBool(index: Int) = (value[index] as? SqlValue.Bool)?.value
 
-interface SqlRow {
-  fun getBool(index: Int): Boolean?
-  fun getS32(index: Int): Int?
-  fun getS64(index: Int): Long?
-  fun getF32(index: Int): Float?
-  fun getF64(index: Int): Double?
-  fun getInstant(index: Int): Instant?
-  fun getString(index: Int): String?
-  fun getBytes(index: Int): ByteString?
-  fun getUuid(index: Int): Uuid?
-  fun getJson(index: Int): JsonLiteral?
+fun SqlRow.getS32(index: Int) = (value[index] as? SqlValue.S32)?.value
+
+fun SqlRow.getS64(index: Int) = (value[index] as? SqlValue.S64)?.value
+
+fun SqlRow.getF32(index: Int) = (value[index] as? SqlValue.F32)?.value
+
+fun SqlRow.getF64(index: Int) = (value[index] as? SqlValue.F64)?.value
+
+fun SqlRow.getInstant(index: Int) = (value[index] as? SqlValue.Instant)?.value
+
+fun SqlRow.getString(index: Int) = (value[index] as? SqlValue.String)?.value
+
+fun SqlRow.getBytes(index: Int) = (value[index] as? SqlValue.Bytes)?.value
+
+fun SqlRow.getUuid(index: Int) = (value[index] as? SqlValue.Uuid)?.value
+
+fun SqlRow.getJson(index: Int): JsonLiteral? {
+  val value = (value[index] as? SqlValue.Json)?.value ?: return null
+  return JsonLiteral(value.value)
 }
 
 interface SqlBinder {

@@ -11,10 +11,13 @@ import kotlin.time.Instant
 import wasmo.sql.SqlConnection
 import wasmo.sql.SqlError
 import wasmo.sql.SqlException
-import wasmo.sql.SqlRow
+import wasmo.sql.getBool
+import wasmo.sql.getInstant
+import wasmo.sql.getString
 import wasmox.sql.SqlTransaction
 import wasmox.sql.list
 import wasmox.sql.singleOrNull
+import wit.wasmo.sql.v0_1_0.SqlRow
 
 context(connection: SqlConnection)
 suspend fun insertUsername(
