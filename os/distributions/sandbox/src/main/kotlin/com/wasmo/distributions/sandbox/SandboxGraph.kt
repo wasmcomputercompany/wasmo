@@ -34,6 +34,7 @@ import com.wasmo.sql.WasmoPostgresqlConfig
 import com.wasmo.stripe.StripeBindings
 import com.wasmo.stripe.StripeCredentials
 import com.wasmo.wasi.cli.WasiCliBindings
+import com.wasmo.wasi.clocks.WasiClockBindings
 import com.wasmo.website.WebsiteBindings
 import com.wasmo.wiring.ObjectStoreBindings
 import com.wasmo.wiring.ServiceBindings
@@ -65,8 +66,9 @@ import wasmo.sql.SqlDatabase
     ServiceBindings::class,
     SqlServiceBindings::class,
     StripeBindings::class,
-    WebsiteBindings::class,
     WasiCliBindings::class,
+    WasiClockBindings::class,
+    WebsiteBindings::class,
   ],
 )
 internal interface SandboxGraph {

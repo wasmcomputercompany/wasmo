@@ -22,6 +22,7 @@ import dev.zacsweers.metro.SingleIn
 import io.ktor.server.application.Application
 import io.ktor.server.engine.EmbeddedServer
 import kotlin.time.Clock
+import kotlin.time.TimeSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import okhttp3.Call
@@ -50,6 +51,10 @@ abstract class ServiceBindings {
     @Provides
     @SingleIn(OsScope::class)
     fun provideClock(): Clock = Clock.System
+
+    @Provides
+    @SingleIn(OsScope::class)
+    fun provideTimeSource(): TimeSource = TimeSource.Monotonic
 
     @Provides
     @SingleIn(OsScope::class)

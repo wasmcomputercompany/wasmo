@@ -29,12 +29,10 @@ class RealWasmoHost(
   override val stderr: Stderr,
   override val stdout: Stdout,
   override val stdin: Stdin,
-  override val environment: Environment
+  override val environment: Environment,
+  override val systemClock: SystemClock,
+  override val monotonicClock: MonotonicClock,
 ) : Wasmo.Host {
-  override val monotonicClock: MonotonicClock
-    get() = TODO("Not yet implemented")
-  override val systemClock: SystemClock
-    get() = TODO("Not yet implemented")
   override val insecureSeed: InsecureSeed
     get() = TODO("Not yet implemented")
   override val insecure: Insecure

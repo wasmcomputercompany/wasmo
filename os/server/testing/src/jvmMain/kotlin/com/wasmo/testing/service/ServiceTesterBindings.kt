@@ -28,6 +28,8 @@ import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import kotlin.time.Clock
+import kotlin.time.TestTimeSource
+import kotlin.time.TimeSource
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okio.ByteString.Companion.encodeUtf8
@@ -63,6 +65,9 @@ abstract class ServiceTesterBindings {
   abstract fun bindObjectStore(real: FakeObjectStore): ObjectStore
 
   companion object {
+
+    @Provides
+    fun provideTimeSource(): TimeSource = TimeSource.Monotonic
 
     @Provides
     @SingleIn(OsScope::class)

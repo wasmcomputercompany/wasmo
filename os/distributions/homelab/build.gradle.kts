@@ -109,6 +109,7 @@ dependencies {
   implementation(projects.os.server.usernames.real)
   implementation(projects.os.server.wasi.cli.api)
   implementation(projects.os.server.wasi.cli.real)
+  implementation(projects.os.server.wasi.clocks.real)
   implementation(projects.os.server.wasm.api)
   implementation(projects.os.server.wasm.jvm)
   implementation(projects.os.server.website.real)
