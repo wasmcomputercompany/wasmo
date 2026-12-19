@@ -14,8 +14,10 @@ kotlin {
     val jvmMain by getting {
       dependencies {
         implementation(libs.brevity)
+        implementation(libs.brevity.testing)
         implementation(libs.kotlinx.coroutines.core)
         implementation(libs.kotlinx.coroutines.reactive)
+        implementation(libs.kotlinx.coroutines.test)
         implementation(libs.kotlinx.serialization.json)
         implementation(libs.okhttp)
         implementation(libs.okio)

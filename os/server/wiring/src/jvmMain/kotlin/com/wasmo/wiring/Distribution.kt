@@ -13,6 +13,8 @@ import com.wasmo.sql.asSqlDatabase
 import io.ktor.server.engine.CommandLineConfig
 import io.ktor.server.engine.EmbeddedServer
 import io.ktor.server.netty.Netty
+import kotlin.coroutines.ContinuationInterceptor
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import wasmo.sql.SqlDatabase
 
@@ -40,7 +42,8 @@ abstract class Distribution {
   ): WasmoService
 
   context(scope: CoroutineScope)
-  suspend fun start() {
+  suspend fun run() {
+    val dispatcher = scope.coroutineContext[ContinuationInterceptor.Key] as CoroutineDispatcher
     val config = ktorConfig.toCommandLineConfig()
     val server = EmbeddedServer(config.rootConfig, Netty) {
       takeFrom(config.engineConfig)
@@ -56,16 +59,22 @@ abstract class Distribution {
     val osPostgresqlClient = postgresqlClientFactory.connect(postgresqlConfig.os)
     val provisioningDb = ProvisioningDb(
       provisioningDb = postgresqlClientFactory.connect(postgresqlConfig.admin)
-        .asSqlDatabase(),
+        .asSqlDatabase(
+          coroutineScope = scope,
+          dispatcher = dispatcher,
+        ),
     )
-    val wasmoDb = osPostgresqlClient.asSqlDatabase()
+    val wasmoDb = osPostgresqlClient.asSqlDatabase(
+      coroutineScope = scope,
+      dispatcher = dispatcher,
+    )
     val wasmoService = createService(
       server = server,
       provisioningDb = provisioningDb,
       wasmoDb = wasmoDb,
     )
 
-    wasmoService.start()
+    wasmoService.run()
   }
 
   private fun WasmoKtorConfig.toCommandLineConfig() = CommandLineConfig(

@@ -112,7 +112,7 @@ class SandboxCommand : CliktCommand() {
     }
 
     coroutineScope {
-      sandboxDistribution.start()
+      sandboxDistribution.run()
     }
   }
 }

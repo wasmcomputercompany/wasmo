@@ -1,5 +1,6 @@
 package com.wasmo.sql.testing
 
+import dev.wasmo.brevity.receiveOrNull
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 import okio.ByteString
@@ -76,7 +77,7 @@ suspend fun SqlConnection.selectFromAllTypes(): List<AllTypes> {
     ) {
     }.use { rowIterator ->
       while (true) {
-        val row = rowIterator.next() ?: break
+        val row = rowIterator.receiveOrNull() ?: break
         add(
           AllTypes(
             valueBool = row.getBool(0),

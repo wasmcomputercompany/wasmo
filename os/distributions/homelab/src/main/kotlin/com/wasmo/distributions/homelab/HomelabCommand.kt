@@ -144,7 +144,7 @@ class HomelabCommand : CliktCommand() {
     }
 
     coroutineScope {
-      distribution.start()
+      distribution.run()
     }
   }
 }

@@ -1,5 +1,6 @@
 package wasmo.sql
 
+import dev.wasmo.brevity.Stream
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 import okio.ByteString
@@ -36,7 +37,7 @@ interface SqlConnection : Closeable {
   suspend fun executeQuery(
     @Language("SQL") sql: String,
     bindParameters: (SqlBinder.() -> Unit)? = null,
-  ): RowIterator
+  ): Stream.Receiver<SqlRow>
 }
 
 open class SqlException(

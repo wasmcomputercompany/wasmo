@@ -113,7 +113,7 @@ class HostedCommand : CliktCommand() {
     }
 
     coroutineScope {
-      distribution.start()
+      distribution.run()
     }
   }
 }

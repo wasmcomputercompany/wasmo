@@ -25,7 +25,7 @@ class WasmoService(
   private val wasmoDb: SqlDatabase,
 ) {
   context(scope: CoroutineScope)
-  suspend fun start() {
+  suspend fun run() {
     postgresqlOperator.await()
 
     // AbsurdOsJobProcessor from jobProcessor.start() depends on this already having run.
@@ -35,7 +35,7 @@ class WasmoService(
     actionRouter.createRoutes()
     jobProcessor.start()
 
-    // don't permanently block the calling thread
-    server.start(wait = false)
+    // Suspend until the service exits.
+    server.startSuspend(wait = true)
   }
 }
