@@ -10,6 +10,7 @@ import com.wasmo.identifiers.InstalledAppScope
 import com.wasmo.identifiers.WasmoFileAddress
 import com.wasmo.transfers.RealTransferService
 import com.wasmo.wasi.cli.WasiCliService
+import dev.wasmo.brevity.HostThread
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.GraphExtension
 import dev.zacsweers.metro.Provides
@@ -111,6 +112,7 @@ interface InstalledAppServiceGraph {
   interface Factory {
     fun create(
       @Provides @ForInstalledApp scope: CoroutineScope,
+      @Provides @ForInstalledApp hostThread: HostThread,
       @Provides computerSlug: ComputerSlug,
       @Provides installedApp: DbInstalledApp,
       @Provides appManifestLoader: AppManifestLoader,

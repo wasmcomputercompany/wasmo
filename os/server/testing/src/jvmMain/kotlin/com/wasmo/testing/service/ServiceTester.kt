@@ -28,6 +28,7 @@ import com.wasmo.testing.client.ClientTester
 import com.wasmo.testing.events.TestEventListener
 import dev.wasmo.absurd.dangerouslyClearAbsurdSchema
 import dev.wasmo.brevity.ExecutorHostThread
+import dev.wasmo.brevity.testing.TestHostThread
 import dev.zacsweers.metro.createGraphFactory
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.coroutineScope
@@ -134,9 +135,15 @@ class ServiceTester : CoroutineTestInterceptor {
           dangerouslyClearAbsurdSchema()
         }
 
-        val wasmoDb = wasmoDbClient.asSqlDatabase()
+        val wasmoDb = wasmoDbClient.asSqlDatabase(
+          coroutineScope = testFunction.scope,
+          dispatcher = context(testFunction.scope) { TestHostThread().dispatcher },
+        )
         val provisioningDb = ProvisioningDb(
-          provisioningDb = provisioningDbClient.asSqlDatabase(),
+          provisioningDb = provisioningDbClient.asSqlDatabase(
+            coroutineScope = testFunction.scope,
+            dispatcher = context(testFunction.scope) { TestHostThread().dispatcher },
+          ),
         )
 
         intercept(

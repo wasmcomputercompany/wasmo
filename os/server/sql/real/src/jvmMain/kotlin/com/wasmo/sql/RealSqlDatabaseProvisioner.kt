@@ -6,13 +6,16 @@ import com.wasmo.events.EventListener
 import com.wasmo.identifiers.AppSlug
 import com.wasmo.identifiers.ComputerSlug
 import com.wasmo.identifiers.DatabaseSlug
+import com.wasmo.identifiers.ForInstalledApp
 import com.wasmo.identifiers.InstalledAppId
 import com.wasmo.identifiers.InstalledAppScope
 import com.wasmo.identifiers.Secret
 import com.wasmo.support.closetracker.trackAndClose
+import dev.wasmo.brevity.HostThread
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlin.time.Clock
+import kotlinx.coroutines.CoroutineScope
 import wasmo.sql.SqlDatabase
 import wasmox.sql.transaction
 import wasmox.sql.withConnection
@@ -20,6 +23,8 @@ import wasmox.sql.withConnection
 @Inject
 @SingleIn(InstalledAppScope::class)
 class RealSqlDatabaseProvisioner(
+  @ForInstalledApp val coroutineScope: CoroutineScope,
+  @ForInstalledApp val hostThread: HostThread,
   private val computerSlug: ComputerSlug,
   private val appSlug: AppSlug,
   private val appId: InstalledAppId,
@@ -84,6 +89,8 @@ class RealSqlDatabaseProvisioner(
         val client = PostgresqlClient.Factory(vertxRowMetadataHack, eventListener)
           .connect(postgresqlConfig.adminToAppDatabase(databaseName))
         RealSqlDatabase(
+          coroutineScope = coroutineScope,
+          dispatcher = hostThread.dispatcher,
           client = client,
           closeListener = closeListener,
           eventListener = eventListener,

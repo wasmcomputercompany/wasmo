@@ -4,11 +4,12 @@ import com.wasmo.api.SqlExecuteStartedEvent
 import com.wasmo.events.EventListener
 import com.wasmo.support.closetracker.CloseListener
 import com.wasmo.support.closetracker.CloseTracker
+import dev.wasmo.brevity.Stream
+import dev.wasmo.brevity.trySend
 import io.vertx.core.buffer.Buffer
 import io.vertx.core.json.Json
 import io.vertx.pgclient.PgException
 import io.vertx.sqlclient.Row as VertxRow
-import io.vertx.sqlclient.RowIterator as VertxRowIterator
 import io.vertx.sqlclient.RowSet
 import io.vertx.sqlclient.SqlClient
 import io.vertx.sqlclient.Tuple
@@ -22,9 +23,12 @@ import kotlin.time.toKotlinInstant
 import kotlin.uuid.Uuid
 import kotlin.uuid.toJavaUuid
 import kotlin.uuid.toKotlinUuid
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
-import wasmo.sql.RowIterator
 import wasmo.sql.SqlBinder
 import wasmo.sql.SqlConnection
 import wasmo.sql.SqlDatabase
@@ -35,13 +39,20 @@ import wit.wasmo.sql.v0_1_0.SqlError
 import wit.wasmo.sql.v0_1_0.SqlRow as WasmoSqlRow
 import wit.wasmo.sql.v0_1_0.SqlValue
 
-fun PostgresqlClient.asSqlDatabase(): SqlDatabase =
+fun PostgresqlClient.asSqlDatabase(
+  coroutineScope: CoroutineScope,
+  dispatcher: CoroutineDispatcher,
+): SqlDatabase =
   RealSqlDatabase(
+    coroutineScope = coroutineScope,
+    dispatcher = dispatcher,
     client = this,
     eventListener = eventListener,
   )
 
 internal class RealSqlDatabase(
+  private val coroutineScope: CoroutineScope,
+  private val dispatcher: CoroutineDispatcher,
   private val client: PostgresqlClient,
   private val closeListener: CloseListener? = null,
   private val eventListener: EventListener,
@@ -51,6 +62,8 @@ internal class RealSqlDatabase(
   override suspend fun newConnection(): SqlConnection {
     return closeTracker.track { closeListener ->
       RealSqlConnection(
+        coroutineScope = coroutineScope,
+        dispatcher = dispatcher,
         sqlClient = client.connect(),
         closeListener = closeListener,
         vertxRowMetadataHack = client.vertxRowMetadataHack,
@@ -67,6 +80,8 @@ internal class RealSqlDatabase(
 }
 
 internal class RealSqlConnection(
+  private val coroutineScope: CoroutineScope,
+  private val dispatcher: CoroutineDispatcher,
   override val sqlClient: SqlClient,
   private val closeListener: CloseListener,
   private val vertxRowMetadataHack: VertxRowMetadataHack,
@@ -84,9 +99,21 @@ internal class RealSqlConnection(
   override suspend fun executeQuery(
     sql: String,
     bindParameters: (SqlBinder.() -> Unit)?,
-  ) = preserveStackTrace {
+  ): Stream.Receiver<SqlRow> {
+    coroutineScope.ensureActive()
     val rowSet = executeInternal(sql, bindParameters)
-    RealRowIterator(vertxRowMetadataHack, rowSet.iterator())
+
+    val [sender, receiver] = Stream<SqlRow>()
+    coroutineScope.launch(dispatcher) {
+      sender.use {
+        for (row in rowSet) {
+          val row = RealSqlRow(vertxRowToWasmoSqlRow(row!!))
+          if (!sender.trySend(row)) break
+        }
+      }
+    }
+
+    return receiver
   }
 
   private suspend fun executeInternal(
@@ -113,6 +140,28 @@ internal class RealSqlConnection(
     } catch (e: PgException) {
       throw e.toSqlException()
     }
+  }
+
+  private fun vertxRowToWasmoSqlRow(row: VertxRow): WasmoSqlRow {
+    val columnDescriptors = vertxRowMetadataHack.getColumnDescriptors(row)
+    val sqlValues = List(row.size()) { c ->
+      val value = row.get(Any::class.java, c) ?: return@List null
+      when (val typeName = columnDescriptors[c].typeName()) {
+        "BOOL" -> SqlValue.Bool(value as Boolean)
+        "INT4" -> SqlValue.S32(value as Int)
+        "INT8" -> SqlValue.S64(value as Long)
+        "FLOAT4" -> SqlValue.F32(value as Float)
+        "FLOAT8" -> SqlValue.F64(value as Double)
+        "TIMESTAMPTZ" -> SqlValue.Instant((value as OffsetDateTime).toInstant().toKotlinInstant())
+        "TEXT", "VARCHAR" -> SqlValue.String(value as String)
+        "BYTEA" -> SqlValue.Bytes((value as Buffer).bytes.toByteString())
+        "UUID" -> SqlValue.Uuid((value as UUID).toKotlinUuid())
+        "JSONB" -> SqlValue.Json(JsonLiteral(Json.CODEC.toString(value)))
+        else -> error("value type not implemented: $typeName")
+      }
+    }
+
+    return WasmoSqlRow(sqlValues)
   }
 
   override fun close() {
@@ -177,43 +226,6 @@ internal class TupleBuilder : SqlBinder {
   }
 
   fun build(): Tuple = Tuple.wrap(_values)
-}
-
-internal class RealRowIterator(
-  private val vertxRowMetadataHack: VertxRowMetadataHack,
-  private val delegate: VertxRowIterator<VertxRow?>,
-) : RowIterator {
-  override suspend fun next(): SqlRow? {
-    if (!delegate.hasNext()) return null
-    val row = delegate.next()!!
-    val wasmoRow = vertxRowToWasmoSqlRow(row)
-    return RealSqlRow(wasmoRow)
-  }
-
-  fun vertxRowToWasmoSqlRow(row: VertxRow): WasmoSqlRow {
-    val columnDescriptors = vertxRowMetadataHack.getColumnDescriptors(row)
-    val sqlValues = List(row.size()) { c ->
-      val value = row.get(Any::class.java, c) ?: return@List null
-      when (val typeName = columnDescriptors[c].typeName()) {
-        "BOOL" -> SqlValue.Bool(value as Boolean)
-        "INT4" -> SqlValue.S32(value as Int)
-        "INT8" -> SqlValue.S64(value as Long)
-        "FLOAT4" -> SqlValue.F32(value as Float)
-        "FLOAT8" -> SqlValue.F64(value as Double)
-        "TIMESTAMPTZ" -> SqlValue.Instant((value as OffsetDateTime).toInstant().toKotlinInstant())
-        "TEXT", "VARCHAR" -> SqlValue.String(value as String)
-        "BYTEA" -> SqlValue.Bytes((value as Buffer).bytes.toByteString())
-        "UUID" -> SqlValue.Uuid((value as UUID).toKotlinUuid())
-        "JSONB" -> SqlValue.Json(JsonLiteral(Json.CODEC.toString(value)))
-        else -> error("value type not implemented: $typeName")
-      }
-    }
-
-    return WasmoSqlRow(sqlValues)
-  }
-
-  override fun close() {
-  }
 }
 
 internal class RealSqlRow(
