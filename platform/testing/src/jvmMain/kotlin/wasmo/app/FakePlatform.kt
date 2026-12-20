@@ -4,11 +4,11 @@ import com.wasmo.transfers.RealTransferService
 import wasmo.http.FakeHttpService
 import wasmo.jobqueue.FakeJobQueueFactory
 import wasmo.objectstore.FakeObjectStore
-import wasmo.sql.SqlService
 import wasmo.time.FakeClock
+import wit.wasmo.sql.v0_1_0.SqlDatabaseFactory
 
 class FakePlatform(
-  override val sqlService: SqlService,
+  override val sqlDatabaseFactory: SqlDatabaseFactory,
 ) : Platform {
   override val clock = FakeClock()
   override val httpService = FakeHttpService()

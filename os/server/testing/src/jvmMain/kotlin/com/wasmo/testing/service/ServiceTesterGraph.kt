@@ -21,7 +21,7 @@ import com.wasmo.passwords.PasswordBindings
 import com.wasmo.permits.PermitService
 import com.wasmo.permits.PermitsBindings
 import com.wasmo.sql.ProvisioningDb
-import com.wasmo.sql.SqlServiceBindings
+import com.wasmo.sql.SqlBindings
 import com.wasmo.sql.WasmoPostgresqlConfig
 import com.wasmo.support.issues.Issue
 import com.wasmo.testing.FakeAppPublisher
@@ -56,7 +56,7 @@ import wit.wasmo.sql.v0_1_0.SqlDatabase
     PasskeysBindings::class,
     PasswordBindings::class,
     PermitsBindings::class,
-    SqlServiceBindings::class,
+    SqlBindings::class,
     ServiceTesterBindings::class,
     UsernameBindings::class,
     WasiCliBindings::class,

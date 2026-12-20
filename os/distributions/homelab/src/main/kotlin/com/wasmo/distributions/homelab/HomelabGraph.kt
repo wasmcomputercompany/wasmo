@@ -31,7 +31,7 @@ import com.wasmo.sendemail.postmark.PostmarkBindings
 import com.wasmo.sendemail.postmark.PostmarkCredentials
 import com.wasmo.sql.AppDatabaseSecret
 import com.wasmo.sql.ProvisioningDb
-import com.wasmo.sql.SqlServiceBindings
+import com.wasmo.sql.SqlBindings
 import com.wasmo.sql.WasmoPostgresqlConfig
 import com.wasmo.usernames.UsernameBindings
 import com.wasmo.wasi.cli.WasiCliBindings
@@ -66,7 +66,7 @@ import wit.wasmo.sql.v0_1_0.SqlDatabase
     PostmarkBindings::class,
     S3ObjectStoreBindings::class,
     ServiceBindings::class,
-    SqlServiceBindings::class,
+    SqlBindings::class,
     UsernameBindings::class,
     WasiCliBindings::class,
     WasiClockBindings::class,

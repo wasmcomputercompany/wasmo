@@ -19,7 +19,6 @@ import kotlinx.coroutines.CoroutineScope
 import okio.sink
 import wasmo.app.Platform
 import wasmo.objectstore.ScopedObjectStore
-import wasmo.sql.SqlService
 import wit.wasi.cli.v0_3_0.Environment
 import wit.wasi.clocks.v0_3_0.MonotonicClock
 import wit.wasi.clocks.v0_3_0.SystemClock
@@ -27,6 +26,7 @@ import wit.wasmo.http.v0_1_0.HttpService
 import wit.wasmo.jobs.v0_1_0.JobQueueFactory
 import wit.wasmo.objectstore.v0_1_0.ObjectStore
 import wit.wasmo.platform.v0_1_0.Wasmo
+import wit.wasmo.sql.v0_1_0.SqlDatabaseFactory
 import wit.wasmo.transfers.v0_1_0.TransferService
 
 @GraphExtension(
@@ -109,7 +109,7 @@ interface InstalledAppServiceGraph {
 
   @Binds
   @ForInstalledApp
-  fun bindSqlService(real: SqlService): SqlService
+  fun bindSqlDatabaseFactory(real: SqlDatabaseFactory): SqlDatabaseFactory
 
   @Binds
   fun bindResourceLoaderFactory(real: RealResourceLoaderFactory): ResourceLoader.Factory

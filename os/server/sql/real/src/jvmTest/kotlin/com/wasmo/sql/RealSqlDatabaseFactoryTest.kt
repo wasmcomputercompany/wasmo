@@ -36,7 +36,7 @@ import wasmo.sql.sql
 import wasmo.sql.string
 import wit.wasmo.json.v0_1_0.JsonLiteral
 
-class RealSqlServiceTest {
+class RealSqlDatabaseFactoryTest {
   @InterceptTest
   private val tester = PostgresqlTester()
 

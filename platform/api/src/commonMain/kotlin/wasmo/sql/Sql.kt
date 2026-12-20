@@ -4,24 +4,16 @@ import dev.wasmo.brevity.Stream
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 import okio.ByteString
-import okio.Closeable
 import wit.wasmo.json.v0_1_0.JsonLiteral
 import wit.wasmo.sql.v0_1_0.SqlConnection
 import wit.wasmo.sql.v0_1_0.SqlDatabase
+import wit.wasmo.sql.v0_1_0.SqlDatabaseFactory
 import wit.wasmo.sql.v0_1_0.SqlError as WitSqlError
 import wit.wasmo.sql.v0_1_0.SqlRow
 import wit.wasmo.sql.v0_1_0.SqlValue
 
-/**
- * Creates PostgreSQL databases and executes writes and reads on them.
- */
-interface SqlService : Closeable {
-  /**
-   * Connect to the named database, creating it if necessary. Use '""' for the application's
-   * default database.
-   */
-  suspend fun getOrCreate(name: String = ""): SqlDatabase
-}
+/** Returns the application's default database, creating it if necessary. */
+suspend fun SqlDatabaseFactory.get(): SqlDatabase = get("")
 
 suspend fun SqlConnection.execute(sql: String): ULong =
   execute(sql, listOf())
@@ -108,10 +100,3 @@ val Uuid.sql: SqlValue
   get() = SqlValue.Uuid(this)
 val JsonLiteral.sql: SqlValue
   get() = SqlValue.Json(this)
-
-/** We use `@Language` to get syntax highlighting for SQL in IntelliJ. */
-internal expect annotation class Language(
-  val value: String,
-  val prefix: String = "",
-  val suffix: String = "",
-)
