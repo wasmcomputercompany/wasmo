@@ -1,15 +1,11 @@
 package com.wasmo.db.computers
 
-import com.wasmo.db.getAccountId
-import com.wasmo.db.getComputerAccessId
-import com.wasmo.db.getComputerAccessIdOrNull
-import com.wasmo.db.getComputerId
-import com.wasmo.db.getComputerSlug
-import com.wasmo.db.getUserId
-import com.wasmo.db.sqlAccountId
-import com.wasmo.db.sqlComputerId
-import com.wasmo.db.sqlComputerSlug
-import com.wasmo.db.sqlUserId
+import com.wasmo.db.accountId
+import com.wasmo.db.computerAccessId
+import com.wasmo.db.computerId
+import com.wasmo.db.computerSlug
+import com.wasmo.db.sql
+import com.wasmo.db.userId
 import com.wasmo.identifiers.AccountId
 import com.wasmo.identifiers.ComputerAccessId
 import com.wasmo.identifiers.ComputerId
@@ -17,11 +13,10 @@ import com.wasmo.identifiers.ComputerSlug
 import com.wasmo.identifiers.UserId
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
-import wasmo.sql.getInstant
-import wasmo.sql.getS64
-import wasmo.sql.sqlInstant
-import wasmo.sql.sqlS32
-import wasmo.sql.sqlS64
+import wasmo.sql.get
+import wasmo.sql.instant
+import wasmo.sql.s64
+import wasmo.sql.sql
 import wasmox.sql.list
 import wasmox.sql.single
 import wasmox.sql.singleOrNull
@@ -47,14 +42,14 @@ suspend fun insertComputer(
     ) RETURNING id
     """,
     listOf(
-      sqlInstant(0, createdAt),
-      sqlS64(1, version),
-      sqlComputerSlug(2, slug),
+      createdAt.sql,
+      version.sql,
+      slug.sql,
     ),
   )
 
   return rowIterator.single {
-    getComputerId(0)
+    this[0]!!.computerId
   }
 }
 
@@ -71,12 +66,12 @@ suspend fun selectMaxUserIdFromComputerAccess(
     LIMIT 1
     """,
     listOf(
-      sqlComputerId(0, computerId),
+      computerId.sql,
     ),
   )
 
   return rowIterator.singleOrNull {
-    getUserId(0)
+    this[0]!!.userId
   }
 }
 
@@ -106,16 +101,16 @@ suspend fun insertComputerAccess(
     ) RETURNING id
     """,
     listOf(
-      sqlInstant(0, createdAt),
-      sqlS32(1, version),
-      sqlComputerId(2, computerId),
-      sqlAccountId(3, accountId),
-      sqlUserId(4, userId),
+      createdAt.sql,
+      version.sql,
+      computerId.sql,
+      accountId.sql,
+      userId.sql,
     ),
   )
 
   return rowIterator.single {
-    getComputerAccessId(0)
+    this[0]!!.computerAccessId
   }
 }
 
@@ -139,8 +134,8 @@ suspend fun selectComputersByAccountId(
     LIMIT $2
     """,
     listOf(
-      sqlAccountId(0, accountId),
-      sqlS64(1, limit),
+      accountId.sql,
+      limit.sql,
     ),
   )
 
@@ -168,8 +163,8 @@ suspend fun selectComputerByAccountIdAndSlug(
     LIMIT 1
     """,
     listOf(
-      sqlAccountId(0, accountId),
-      sqlComputerSlug(1, slug),
+      accountId.sql,
+      slug.sql,
     ),
   )
 
@@ -193,7 +188,7 @@ suspend fun selectComputerById(
     LIMIT 1
     """,
     listOf(
-      sqlComputerId(0, id),
+      id.sql,
     ),
   )
 
@@ -219,22 +214,22 @@ suspend fun selectComputerAndComputerAccess(
     LIMIT 1
     """,
     listOf(
-      sqlAccountId(0, accountId),
-      sqlComputerSlug(1, slug),
+      accountId.sql,
+      slug.sql,
     ),
   )
 
   return rowIterator.singleOrNull {
     val computer = getComputer()
 
-    val computerAccess = getComputerAccessIdOrNull(4)?.let { computerAccessId ->
+    val computerAccess = this[4]?.computerAccessId?.let { computerAccessId ->
       DbComputerAccess(
         id = computerAccessId,
-        createdAt = getInstant(5)!!,
-        version = getS64(6)!!,
-        computerId = getComputerId(7),
-        accountId = getAccountId(8),
-        userId = getUserId(9),
+        createdAt = this[5]!!.instant,
+        version = this[6]!!.s64,
+        computerId = this[7]!!.computerId,
+        accountId = this[8]!!.accountId,
+        userId = this[9]!!.userId,
       )
     }
 
@@ -255,8 +250,8 @@ suspend fun selectComputer(
     LIMIT 1
     """,
     listOf(
-      sqlComputerSlug(0, slug)
-    )
+      slug.sql,
+    ),
   )
 
   return rowIterator.singleOrNull {
@@ -283,8 +278,8 @@ private const val computerAccessColumns =
   """
 
 private fun SqlRow.getComputer() = DbComputer(
-  id = getComputerId(0),
-  createdAt = getInstant(1)!!,
-  version = getS64(2)!!,
-  slug = getComputerSlug(3),
+  id = this[0]!!.computerId,
+  createdAt = this[1]!!.instant,
+  version = this[2]!!.s64,
+  slug = this[3]!!.computerSlug,
 )

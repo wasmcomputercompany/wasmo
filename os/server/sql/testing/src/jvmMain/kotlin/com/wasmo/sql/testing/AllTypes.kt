@@ -5,26 +5,18 @@ import kotlin.time.Instant
 import kotlin.uuid.Uuid
 import okio.ByteString
 import wasmo.sql.SqlConnection
-import wasmo.sql.getBool
-import wasmo.sql.getBytes
-import wasmo.sql.getF32
-import wasmo.sql.getF64
-import wasmo.sql.getInstant
-import wasmo.sql.getJson
-import wasmo.sql.getS32
-import wasmo.sql.getS64
-import wasmo.sql.getString
-import wasmo.sql.getUuid
-import wasmo.sql.sqlBool
-import wasmo.sql.sqlBytes
-import wasmo.sql.sqlF32
-import wasmo.sql.sqlF64
-import wasmo.sql.sqlInstant
-import wasmo.sql.sqlJson
-import wasmo.sql.sqlS32
-import wasmo.sql.sqlS64
-import wasmo.sql.sqlString
-import wasmo.sql.sqlUuid
+import wasmo.sql.bool
+import wasmo.sql.bytes
+import wasmo.sql.f32
+import wasmo.sql.f64
+import wasmo.sql.get
+import wasmo.sql.instant
+import wasmo.sql.json
+import wasmo.sql.s32
+import wasmo.sql.s64
+import wasmo.sql.sql
+import wasmo.sql.string
+import wasmo.sql.uuid
 import wit.wasmo.json.v0_1_0.JsonLiteral
 
 data class AllTypes(
@@ -72,16 +64,16 @@ suspend fun SqlConnection.insertIntoAllTypes(value: AllTypes) {
     )
     """,
     listOf(
-      sqlBool(0, value.valueBool),
-      sqlS32(1, value.valueS32),
-      sqlS64(2, value.valueS64),
-      sqlF32(3, value.valueF32),
-      sqlF64(4, value.valueF64),
-      sqlInstant(5, value.valueInstant),
-      sqlString(6, value.valueString),
-      sqlBytes(7, value.valueBytes),
-      sqlUuid(8, value.valueUuid),
-      sqlJson(9, value.valueJson),
+      value.valueBool?.sql,
+      value.valueS32?.sql,
+      value.valueS64?.sql,
+      value.valueF32?.sql,
+      value.valueF64?.sql,
+      value.valueInstant?.sql,
+      value.valueString?.sql,
+      value.valueBytes?.sql,
+      value.valueUuid?.sql,
+      value.valueJson?.sql,
     ),
   )
 }
@@ -100,16 +92,16 @@ suspend fun SqlConnection.selectFromAllTypes(): List<AllTypes> {
         val row = rowIterator.receiveOrNull() ?: break
         add(
           AllTypes(
-            valueBool = row.getBool(0),
-            valueS32 = row.getS32(1),
-            valueS64 = row.getS64(2),
-            valueF32 = row.getF32(3),
-            valueF64 = row.getF64(4),
-            valueInstant = row.getInstant(5),
-            valueString = row.getString(6),
-            valueBytes = row.getBytes(7),
-            valueUuid = row.getUuid(8),
-            valueJson = row.getJson(9),
+            valueBool = row[0]?.bool,
+            valueS32 = row[1]?.s32,
+            valueS64 = row[2]?.s64,
+            valueF32 = row[3]?.f32,
+            valueF64 = row[4]?.f64,
+            valueInstant = row[5]?.instant,
+            valueString = row[6]?.string,
+            valueBytes = row[7]?.bytes,
+            valueUuid = row[8]?.uuid,
+            valueJson = row[9]?.json,
           ),
         )
       }

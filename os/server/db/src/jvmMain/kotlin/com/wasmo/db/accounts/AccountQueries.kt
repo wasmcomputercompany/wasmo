@@ -1,9 +1,10 @@
 package com.wasmo.db.accounts
 
-import com.wasmo.db.getAccountId
+import com.wasmo.db.accountId
 import com.wasmo.identifiers.AccountId
 import wasmo.sql.SqlConnection
-import wasmo.sql.sqlS32
+import wasmo.sql.get
+import wasmo.sql.sql
 import wasmox.sql.single
 
 context(connection: SqlConnection)
@@ -18,11 +19,11 @@ suspend fun insertAccount(version: Int): AccountId {
     ) RETURNING id
     """,
     listOf(
-      sqlS32(0, version)
+      version.sql
     )
   )
 
   return rowIterator.single {
-    getAccountId(0)
+    this[0]!!.accountId
   }
 }

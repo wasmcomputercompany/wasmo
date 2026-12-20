@@ -1,23 +1,19 @@
 package com.wasmo.db.computers
 
-import com.wasmo.db.getComputerId
-import com.wasmo.db.getStripeCustomerId
-import com.wasmo.db.getSubscriptionPeriodId
-import com.wasmo.db.sqlComputerId
-import com.wasmo.db.sqlStripeCustomerId
-import com.wasmo.db.sqlSubscriptionPeriodId
+import com.wasmo.db.computerId
+import com.wasmo.db.sql
+import com.wasmo.db.stripeCustomerId
+import com.wasmo.db.subscriptionPeriodId
 import com.wasmo.identifiers.ComputerId
 import com.wasmo.identifiers.StripeCustomerId
 import com.wasmo.identifiers.SubscriptionPeriodId
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
-import wasmo.sql.getInstant
-import wasmo.sql.getS32
-import wasmo.sql.getString
-import wasmo.sql.sqlInstant
-import wasmo.sql.sqlS32
-import wasmo.sql.sqlS64
-import wasmo.sql.sqlString
+import wasmo.sql.get
+import wasmo.sql.instant
+import wasmo.sql.s32
+import wasmo.sql.sql
+import wasmo.sql.string
 import wasmox.sql.singleOrNull
 
 context(connection: SqlConnection)
@@ -42,21 +38,21 @@ suspend fun findSubscriptionPeriodByStripeSubscriptionId(
     LIMIT $2
     """,
     listOf(
-      sqlString(0, stripe_subscription_id),
-      sqlS64(1, limit),
+      stripe_subscription_id.sql,
+      limit.sql,
     ),
   )
 
   return rowIterator.singleOrNull {
     DbSubscriptionPeriod(
-      getSubscriptionPeriodId(0),
-      getInstant(1)!!,
-      getS32(2)!!,
-      getStripeCustomerId(3),
-      getString(4)!!,
-      getComputerId(5),
-      getInstant(6)!!,
-      getInstant(7)!!,
+      id = this[0]!!.subscriptionPeriodId,
+      createdAt = this[1]!!.instant,
+      version = this[2]!!.s32,
+      stripeCustomerId = this[3]!!.stripeCustomerId,
+      stripeSubscriptionId = this[4]!!.string,
+      computerId = this[5]!!.computerId,
+      activeStart = this[6]!!.instant,
+      activeEnd = this[7]!!.instant,
     )
   }
 }
@@ -93,13 +89,13 @@ suspend fun insertSubscriptionPeriod(
     )
     """,
     listOf(
-      sqlInstant(0, created_at),
-      sqlS32(1, version),
-      sqlStripeCustomerId(2, stripe_customer_id),
-      sqlString(3, stripe_subscription_id),
-      sqlComputerId(4, computer_id),
-      sqlInstant(5, active_start),
-      sqlInstant(6, active_end),
+      created_at.sql,
+      version.sql,
+      stripe_customer_id.sql,
+      stripe_subscription_id.sql,
+      computer_id.sql,
+      active_start.sql,
+      active_end.sql,
     ),
   )
 }
@@ -122,10 +118,10 @@ suspend fun truncateSubscriptionPeriod(
       id = $4
     """,
     listOf(
-      sqlS32(0, new_version),
-      sqlInstant(1, active_end),
-      sqlS32(2, expected_version),
-      sqlSubscriptionPeriodId(3, id),
+      new_version.sql,
+      active_end.sql,
+      expected_version.sql,
+      id.sql,
     ),
   )
 }

@@ -24,59 +24,89 @@ import com.wasmo.identifiers.UsernameId
 import com.wasmo.identifiers.UsernameSlug
 import com.wasmo.identifiers.WasmoFileAddress
 import com.wasmo.identifiers.WasmoFileAddress.Companion.toWasmoFileAddress
-import wasmo.sql.getS64
-import wasmo.sql.getString
-import wasmo.sql.sqlS64
-import wasmo.sql.sqlString
-import wit.wasmo.sql.v0_1_0.SqlRow
+import wasmo.sql.s64
+import wasmo.sql.sql
+import wasmo.sql.string
+import wit.wasmo.sql.v0_1_0.SqlValue
 
-fun sqlAccountId(index: Int, value: AccountId?) = sqlS64(index, value?.id)
-fun sqlAppSlug(index: Int, value: AppSlug?) = sqlString(index, value?.value)
-fun sqlComputerAccessId(index: Int, value: ComputerAccessId?) = sqlS64(index, value?.id)
-fun sqlComputerId(index: Int, value: ComputerId?) = sqlS64(index, value?.id)
-fun sqlComputerSlug(index: Int, value: ComputerSlug?) = sqlString(index, value?.value)
-fun sqlComputerSpecId(index: Int, value: ComputerSpecId?) = sqlS64(index, value?.id)
-fun sqlCookieId(index: Int, value: CookieId?) = sqlS64(index, value?.id)
-fun sqlInstalledAppId(index: Int, value: InstalledAppId?) = sqlS64(index, value?.id)
-fun sqlInstalledAppReleaseId(index: Int, value: InstalledAppReleaseId?) = sqlS64(index, value?.id)
-fun sqlInstalledAppDatabaseId(index: Int, value: InstalledAppDatabaseId?) = sqlS64(index, value?.id)
-fun sqlDatabaseSlug(index: Int, value: DatabaseSlug?) = sqlString(index, value?.value)
-fun sqlInviteId(index: Int, value: InviteId?) = sqlS64(index, value?.id)
-fun sqlPasskeyId(index: Int, value: PasskeyId?) = sqlS64(index, value?.id)
-fun sqlStripeCustomerId(index: Int, value: StripeCustomerId?) = sqlS64(index, value?.id)
-fun sqlSubscriptionPeriodId(index: Int, value: SubscriptionPeriodId?) = sqlS64(index, value?.id)
-fun sqlUsername(index: Int, value: UsernameSlug?) = sqlString(index, value?.value)
-fun sqlUserId(index: Int, value: UserId?) = sqlS64(index, value?.id)
-fun sqlWasmoFileAddress(index: Int, value: WasmoFileAddress?) = sqlString(index, value?.toString())
+val AccountId.sql: SqlValue
+  get() = id.sql
+val AppSlug.sql: SqlValue
+  get() = value.sql
+val ComputerAccessId.sql: SqlValue
+  get() = id.sql
+val ComputerId.sql: SqlValue
+  get() = id.sql
+val ComputerSlug.sql: SqlValue
+  get() = value.sql
+val ComputerSpecId.sql: SqlValue
+  get() = id.sql
+val CookieId.sql: SqlValue
+  get() = id.sql
+val InstalledAppId.sql: SqlValue
+  get() = id.sql
+val InstalledAppReleaseId.sql: SqlValue
+  get() = id.sql
+val InstalledAppDatabaseId.sql: SqlValue
+  get() = id.sql
+val DatabaseSlug.sql: SqlValue
+  get() = value.sql
+val InviteId.sql: SqlValue
+  get() = id.sql
+val PasskeyId.sql: SqlValue
+  get() = id.sql
+val StripeCustomerId.sql: SqlValue
+  get() = id.sql
+val SubscriptionPeriodId.sql: SqlValue
+  get() = id.sql
+val UsernameSlug.sql: SqlValue
+  get() = value.sql
+val UserId.sql: SqlValue
+  get() = id.sql
+val WasmoFileAddress.sql: SqlValue
+  get() = toString().sql
 
-fun SqlRow.getAccountId(index: Int) = AccountId(getS64(index)!!)
-fun SqlRow.getAccountIdOrNull(index: Int) = getS64(index)?.let { AccountId(it) }
-fun SqlRow.getAppSlug(index: Int) = AppSlug(getString(index)!!)
-fun SqlRow.getComputerAccessId(index: Int) = ComputerAccessId(getS64(index)!!)
-fun SqlRow.getComputerAccessIdOrNull(index: Int) = getS64(index)?.let { ComputerAccessId(it) }
-fun SqlRow.getSubscriptionPeriodId(index: Int) = SubscriptionPeriodId(getS64(index)!!)
-fun SqlRow.getSubscriptionPeriodIdOrNull(index: Int) = getS64(index)?.let { SubscriptionPeriodId(it) }
-fun SqlRow.getComputerId(index: Int) = ComputerId(getS64(index)!!)
-fun SqlRow.getComputerIdOrNull(index: Int) = getS64(index)?.let { ComputerId(it) }
-fun SqlRow.getComputerSlug(index: Int) = ComputerSlug(getString(index)!!)
-fun SqlRow.getComputerSpecId(index: Int) = ComputerSpecId(getS64(index)!!)
-fun SqlRow.getComputerSpecIdOrNull(index: Int) = getS64(index)?.let { ComputerSpecId(it) }
-fun SqlRow.getCookieId(index: Int) = CookieId(getS64(index)!!)
-fun SqlRow.getCookieIdOrNull(index: Int) = getS64(index)?.let { CookieId(it) }
-fun SqlRow.getInstalledAppId(index: Int) = InstalledAppId(getS64(index)!!)
-fun SqlRow.getInstalledAppIdOrNull(index: Int) = getS64(index)?.let { InstalledAppId(it) }
-fun SqlRow.getInstalledAppReleaseId(index: Int) = InstalledAppReleaseId(getS64(index)!!)
-fun SqlRow.getInstalledAppReleaseIdOrNull(index: Int) = getS64(index)?.let { InstalledAppReleaseId(it) }
-fun SqlRow.getDatabaseSlug(index: Int) = DatabaseSlug(getString(index)!!)
-fun SqlRow.getInstalledAppDatabaseId(index: Int) = InstalledAppDatabaseId(getS64(index)!!)
-fun SqlRow.getInstalledAppDatabaseIdOrNull(index: Int) = getS64(index)?.let { InstalledAppDatabaseId(it) }
-fun SqlRow.getInviteId(index: Int) = InviteId(getS64(index)!!)
-fun SqlRow.getLinkedEmailAddressId(index: Int) = LinkedEmailAddressId(getS64(index)!!)
-fun SqlRow.getPasswordDigestId(index: Int) = PasswordDigestId(getS64(index)!!)
-fun SqlRow.getPasskeyId(index: Int) = PasskeyId(getS64(index)!!)
-fun SqlRow.getPermitId(index: Int) = PermitId(getS64(index)!!)
-fun SqlRow.getSchemaVersionId(index: Int) = SchemaVersionId(getS64(index)!!)
-fun SqlRow.getStripeCustomerId(index: Int) = StripeCustomerId(getS64(index)!!)
-fun SqlRow.getUserId(index: Int) = UserId(getS64(index)!!)
-fun SqlRow.getUsernameId(index: Int) = UsernameId(getS64(index)!!)
-fun SqlRow.getWasmoFileAddress(index: Int) = getString(index)!!.toWasmoFileAddress()
+val SqlValue.accountId: AccountId
+  get() = AccountId(s64)
+val SqlValue.appSlug: AppSlug
+  get() = AppSlug(string)
+val SqlValue.computerAccessId: ComputerAccessId
+  get() = ComputerAccessId(s64)
+val SqlValue.subscriptionPeriodId: SubscriptionPeriodId
+  get() = SubscriptionPeriodId(s64)
+val SqlValue.computerId: ComputerId
+  get() = ComputerId(s64)
+val SqlValue.computerSlug: ComputerSlug
+  get() = ComputerSlug(string)
+val SqlValue.computerSpecId: ComputerSpecId
+  get() = ComputerSpecId(s64)
+val SqlValue.cookieId: CookieId
+  get() = CookieId(s64)
+val SqlValue.installedAppId: InstalledAppId
+  get() = InstalledAppId(s64)
+val SqlValue.installedAppReleaseId: InstalledAppReleaseId
+  get() = InstalledAppReleaseId(s64)
+val SqlValue.databaseSlug: DatabaseSlug
+  get() = DatabaseSlug(string)
+val SqlValue.installedAppDatabaseId: InstalledAppDatabaseId
+  get() = InstalledAppDatabaseId(s64)
+val SqlValue.inviteId: InviteId
+  get() = InviteId(s64)
+val SqlValue.linkedEmailAddressId: LinkedEmailAddressId
+  get() = LinkedEmailAddressId(s64)
+val SqlValue.passwordDigestId: PasswordDigestId
+  get() = PasswordDigestId(s64)
+val SqlValue.passkeyId: PasskeyId
+  get() = PasskeyId(s64)
+val SqlValue.permitId: PermitId
+  get() = PermitId(s64)
+val SqlValue.schemaVersionId: SchemaVersionId
+  get() = SchemaVersionId(s64)
+val SqlValue.stripeCustomerId: StripeCustomerId
+  get() = StripeCustomerId(s64)
+val SqlValue.userId: UserId
+  get() = UserId(s64)
+val SqlValue.usernameId: UsernameId
+  get() = UsernameId(s64)
+val SqlValue.wasmoFileAddress: WasmoFileAddress
+  get() = string.toWasmoFileAddress()

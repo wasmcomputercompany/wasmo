@@ -78,39 +78,49 @@ fun SqlError(
   routine = routine,
 )
 
-fun SqlRow.getBool(index: Int) = (value[index] as? SqlValue.Bool)?.value
+operator fun SqlRow.get(index: Int): SqlValue? = value[index]
 
-fun SqlRow.getS32(index: Int) = (value[index] as? SqlValue.S32)?.value
+val SqlValue.bool: Boolean
+  get() = (this as SqlValue.Bool).value
+val SqlValue.s32: Int
+  get() = (this as SqlValue.S32).value
+val SqlValue.s64: Long
+  get() = (this as SqlValue.S64).value
+val SqlValue.f32: Float
+  get() = (this as SqlValue.F32).value
+val SqlValue.f64: Double
+  get() = (this as SqlValue.F64).value
+val SqlValue.instant: Instant
+  get() = (this as SqlValue.Instant).value
+val SqlValue.string: String
+  get() = (this as SqlValue.String).value
+val SqlValue.bytes: ByteString
+  get() = (this as SqlValue.Bytes).value
+val SqlValue.uuid: Uuid
+  get() = (this as SqlValue.Uuid).value
+val SqlValue.json: JsonLiteral
+  get() = JsonLiteral((this as SqlValue.Json).value.value)
 
-fun SqlRow.getS64(index: Int) = (value[index] as? SqlValue.S64)?.value
-
-fun SqlRow.getF32(index: Int) = (value[index] as? SqlValue.F32)?.value
-
-fun SqlRow.getF64(index: Int) = (value[index] as? SqlValue.F64)?.value
-
-fun SqlRow.getInstant(index: Int) = (value[index] as? SqlValue.Instant)?.value
-
-fun SqlRow.getString(index: Int) = (value[index] as? SqlValue.String)?.value
-
-fun SqlRow.getBytes(index: Int) = (value[index] as? SqlValue.Bytes)?.value
-
-fun SqlRow.getUuid(index: Int) = (value[index] as? SqlValue.Uuid)?.value
-
-fun SqlRow.getJson(index: Int): JsonLiteral? {
-  val value = (value[index] as? SqlValue.Json)?.value ?: return null
-  return JsonLiteral(value.value)
-}
-
-fun sqlBool(index: Int, value: Boolean?): SqlValue? = value?.let { SqlValue.Bool(it) }
-fun sqlS32(index: Int, value: Int?): SqlValue? = value?.let { SqlValue.S32(it) }
-fun sqlS64(index: Int, value: Long?): SqlValue? = value?.let { SqlValue.S64(it) }
-fun sqlF32(index: Int, value: Float?): SqlValue? = value?.let { SqlValue.F32(it) }
-fun sqlF64(index: Int, value: Double?): SqlValue? = value?.let { SqlValue.F64(it) }
-fun sqlInstant(index: Int, value: Instant?): SqlValue? = value?.let { SqlValue.Instant(it) }
-fun sqlString(index: Int, value: String?): SqlValue? = value?.let { SqlValue.String(it) }
-fun sqlBytes(index: Int, value: ByteString?): SqlValue? = value?.let { SqlValue.Bytes(it) }
-fun sqlUuid(index: Int, value: Uuid?): SqlValue? = value?.let { SqlValue.Uuid(it) }
-fun sqlJson(index: Int, value: JsonLiteral?): SqlValue? = value?.let { SqlValue.Json(it) }
+val Boolean.sql: SqlValue
+  get() = SqlValue.Bool(this)
+val Int.sql: SqlValue
+  get() = SqlValue.S32(this)
+val Long.sql: SqlValue
+  get() = SqlValue.S64(this)
+val Float.sql: SqlValue
+  get() = SqlValue.F32(this)
+val Double.sql: SqlValue
+  get() = SqlValue.F64(this)
+val Instant.sql: SqlValue
+  get() = SqlValue.Instant(this)
+val String.sql: SqlValue
+  get() = SqlValue.String(this)
+val ByteString.sql: SqlValue
+  get() = SqlValue.Bytes(this)
+val Uuid.sql: SqlValue
+  get() = SqlValue.Uuid(this)
+val JsonLiteral.sql: SqlValue
+  get() = SqlValue.Json(this)
 
 /** We use `@Language` to get syntax highlighting for SQL in IntelliJ. */
 internal expect annotation class Language(

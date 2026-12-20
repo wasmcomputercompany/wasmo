@@ -1,21 +1,17 @@
 package com.wasmo.db.accounts.invite
 
-import com.wasmo.db.getAccountId
-import com.wasmo.db.getAccountIdOrNull
-import com.wasmo.db.getInviteId
-import com.wasmo.db.sqlAccountId
-import com.wasmo.db.sqlInviteId
+import com.wasmo.db.accountId
+import com.wasmo.db.inviteId
+import com.wasmo.db.sql
 import com.wasmo.identifiers.AccountId
 import com.wasmo.identifiers.InviteId
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
-import wasmo.sql.getInstant
-import wasmo.sql.getS64
-import wasmo.sql.getString
-import wasmo.sql.sqlInstant
-import wasmo.sql.sqlS32
-import wasmo.sql.sqlS64
-import wasmo.sql.sqlString
+import wasmo.sql.get
+import wasmo.sql.instant
+import wasmo.sql.s64
+import wasmo.sql.sql
+import wasmo.sql.string
 import wasmox.sql.singleOrNull
 
 context(connection: SqlConnection)
@@ -38,19 +34,19 @@ suspend fun findInvitesByClaimedBy(
     LIMIT $2
     """,
     listOf(
-      sqlAccountId(0, claimedBy),
-      sqlS64(1, limit),
+      claimedBy?.sql,
+      limit.sql,
     ),
   )
   return rowIterator.singleOrNull {
     DbInvite(
-      id = getInviteId(0),
-      createdAt = getInstant(1)!!,
-      createdBy = getAccountId(2),
-      version = getS64(3)!!,
-      code = getString(4)!!,
-      claimedAt = getInstant(5),
-      claimedBy = getAccountIdOrNull(6),
+      id = this[0]!!.inviteId,
+      createdAt = this[1]!!.instant,
+      createdBy = this[2]!!.accountId,
+      version = this[3]!!.s64,
+      code = this[4]!!.string,
+      claimedAt = this[5]?.instant,
+      claimedBy = this[6]?.accountId,
     )
   }
 }
@@ -71,19 +67,19 @@ suspend fun findInvitesByCode(code: String): DbInvite? {
     WHERE code = $1
     """,
     listOf(
-      sqlString(0, code),
+      code.sql,
     ),
   )
 
   return rowIterator.singleOrNull {
     DbInvite(
-      id = getInviteId(0),
-      createdAt = getInstant(1)!!,
-      createdBy = getAccountId(2),
-      version = getS64(3)!!,
-      code = getString(4)!!,
-      claimedAt = getInstant(5),
-      claimedBy = getAccountIdOrNull(6),
+      id = this[0]!!.inviteId,
+      createdAt = this[1]!!.instant,
+      createdBy = this[2]!!.accountId,
+      version = this[3]!!.s64,
+      code = this[4]!!.string,
+      claimedAt = this[5]?.instant,
+      claimedBy = this[6]?.accountId,
     )
   }
 }
@@ -111,10 +107,10 @@ suspend fun insertInvite(
     )
     """,
     listOf(
-      sqlInstant(0, createdAt),
-      sqlAccountId(1, createdBy),
-      sqlS32(2, version),
-      sqlString(3, code),
+      createdAt.sql,
+      createdBy.sql,
+      version.sql,
+      code.sql,
     ),
   )
 }
@@ -139,11 +135,11 @@ suspend fun claimInvite(
       id = $5
     """,
     listOf(
-      sqlS64(0, newVersion),
-      sqlInstant(1, claimedAt),
-      sqlAccountId(2, claimedBy),
-      sqlS64(3, expectedVersion),
-      sqlInviteId(4, id),
+      newVersion.sql,
+      claimedAt?.sql,
+      claimedBy?.sql,
+      expectedVersion.sql,
+      id.sql,
     ),
   )
 }

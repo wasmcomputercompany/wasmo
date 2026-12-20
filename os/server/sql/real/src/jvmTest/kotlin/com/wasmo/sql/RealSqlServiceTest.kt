@@ -28,9 +28,10 @@ import kotlin.uuid.Uuid
 import kotlinx.coroutines.test.runTest
 import okio.ByteString
 import okio.ByteString.Companion.encodeUtf8
-import wasmo.sql.getJson
-import wasmo.sql.getString
-import wasmo.sql.sqlString
+import wasmo.sql.get
+import wasmo.sql.json
+import wasmo.sql.sql
+import wasmo.sql.string
 import wit.wasmo.json.v0_1_0.JsonLiteral
 
 class RealSqlServiceTest {
@@ -118,7 +119,7 @@ class RealSqlServiceTest {
         buildList {
           while (true) {
             val row = it.receiveOrNull() ?: break
-            add(row.getJson(0))
+            add(row[0]?.json)
           }
         }
       }
@@ -189,7 +190,7 @@ class RealSqlServiceTest {
       connection.executeQuery(
         queryDinnerTable,
         listOf(
-          sqlString(0, location),
+          location.sql,
         ),
       )
 
@@ -206,7 +207,7 @@ class RealSqlServiceTest {
     tester.sqlDatabase.newConnection().use { connection ->
       connection.executeQuery("SELECT current_setting('TIMEZONE')").use { rowIterator ->
         val row = rowIterator.receiveOrNull()!!
-        assertThat(row.getString(0)).isEqualTo("Etc/UTC")
+        assertThat(row[0]?.string).isEqualTo("Etc/UTC")
       }
     }
     tester.sqlDatabase.newConnection().use { connection ->
@@ -215,7 +216,7 @@ class RealSqlServiceTest {
     tester.sqlDatabase.newConnection().use { connection ->
       connection.executeQuery("SELECT current_setting('TIMEZONE')").use { rowIterator ->
         val row = rowIterator.receiveOrNull()!!
-        assertThat(row.getString(0)).isEqualTo("Etc/UTC")
+        assertThat(row[0]?.string).isEqualTo("Etc/UTC")
       }
     }
   }

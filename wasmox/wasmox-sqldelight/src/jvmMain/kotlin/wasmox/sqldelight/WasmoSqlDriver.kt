@@ -12,16 +12,13 @@ import dev.wasmo.brevity.Stream
 import dev.wasmo.brevity.receiveOrNull
 import okio.ByteString.Companion.toByteString
 import wasmo.sql.SqlDatabase
-import wasmo.sql.getBool
-import wasmo.sql.getBytes
-import wasmo.sql.getF64
-import wasmo.sql.getS64
-import wasmo.sql.getString
-import wasmo.sql.sqlBool
-import wasmo.sql.sqlBytes
-import wasmo.sql.sqlF64
-import wasmo.sql.sqlS64
-import wasmo.sql.sqlString
+import wasmo.sql.bool
+import wasmo.sql.bytes
+import wasmo.sql.f64
+import wasmo.sql.get
+import wasmo.sql.s64
+import wasmo.sql.sql
+import wasmo.sql.string
 import wit.wasmo.sql.v0_1_0.SqlRow
 import wit.wasmo.sql.v0_1_0.SqlValue
 
@@ -116,27 +113,27 @@ private class WasmoPreparedStatement(
 ) : SqlPreparedStatement, R2dbcPreparedStatement {
   override fun bindBoolean(index: Int, boolean: Boolean?) {
     parameters.requireSize(index + 1)
-    parameters[index] = sqlBool(index, boolean)
+    parameters[index] = boolean?.sql
   }
 
   override fun bindBytes(index: Int, bytes: ByteArray?) {
     parameters.requireSize(index + 1)
-    parameters[index] = sqlBytes(index, bytes?.toByteString())
+    parameters[index] = bytes?.toByteString()?.sql
   }
 
   override fun bindDouble(index: Int, double: Double?) {
     parameters.requireSize(index + 1)
-    parameters[index] = sqlF64(index, double)
+    parameters[index] = double?.sql
   }
 
   override fun bindLong(index: Int, long: Long?) {
     parameters.requireSize(index + 1)
-    parameters[index] = sqlS64(index, long)
+    parameters[index] = long?.sql
   }
 
   override fun bindString(index: Int, string: String?) {
     parameters.requireSize(index + 1)
-    parameters[index] = sqlString(index, string)
+    parameters[index] = string?.sql
   }
 
   private fun <T> MutableList<T?>.requireSize(size: Int) {
@@ -157,13 +154,13 @@ private class WasmoSqlCursor(
     row != null
   }
 
-  override fun getBoolean(index: Int) = row!!.getBool(index)
+  override fun getBoolean(index: Int) = row!![index]?.bool
 
-  override fun getBytes(index: Int) = row!!.getBytes(index)?.toByteArray()
+  override fun getBytes(index: Int) = row!![index]?.bytes?.toByteArray()
 
-  override fun getDouble(index: Int) = row!!.getF64(index)
+  override fun getDouble(index: Int) = row!![index]?.f64
 
-  override fun getLong(index: Int): Long? = row!!.getS64(index)
+  override fun getLong(index: Int): Long? = row!![index]?.s64
 
-  override fun getString(index: Int) = row!!.getString(index)
+  override fun getString(index: Int) = row!![index]?.string
 }

@@ -1,16 +1,15 @@
 package com.wasmo.db.payments.stripe
 
-import com.wasmo.db.getStripeCustomerId
-import com.wasmo.db.sqlStripeCustomerId
+import com.wasmo.db.sql
+import com.wasmo.db.stripeCustomerId
 import com.wasmo.identifiers.StripeCustomerId
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
-import wasmo.sql.getInstant
-import wasmo.sql.getS32
-import wasmo.sql.getString
-import wasmo.sql.sqlInstant
-import wasmo.sql.sqlS32
-import wasmo.sql.sqlString
+import wasmo.sql.get
+import wasmo.sql.instant
+import wasmo.sql.s32
+import wasmo.sql.sql
+import wasmo.sql.string
 import wasmox.sql.single
 import wasmox.sql.singleOrNull
 
@@ -46,17 +45,17 @@ suspend fun insertStripeCustomer(
     ) RETURNING id
     """,
     listOf(
-      sqlInstant(0, createdAt),
-      sqlS32(1, version),
-      sqlString(2, stripeCustomerId),
-      sqlString(3, name),
-      sqlString(4, email),
-      sqlString(5, country),
-      sqlString(6, postalCode),
+      createdAt.sql,
+      version.sql,
+      stripeCustomerId.sql,
+      name.sql,
+      email.sql,
+      country.sql,
+      postalCode.sql,
     ),
   )
   return rowIterator.single {
-    getStripeCustomerId(0)
+    this[0]!!.stripeCustomerId
   }
 }
 
@@ -79,19 +78,19 @@ suspend fun findStripeCustomerByStripeCustomerId(
     WHERE stripe_customer_id = $1
     """,
     listOf(
-      sqlString(0, stripeCustomerId),
+      stripeCustomerId.sql,
     ),
   )
   return rowIterator.singleOrNull {
     DbStripeCustomer(
-      getStripeCustomerId(0),
-      getInstant(1)!!,
-      getS32(2)!!,
-      getString(3)!!,
-      getString(4)!!,
-      getString(5)!!,
-      getString(6)!!,
-      getString(7)!!,
+      this[0]!!.stripeCustomerId,
+      this[1]!!.instant,
+      this[2]!!.s32,
+      this[3]!!.string,
+      this[4]!!.string,
+      this[5]!!.string,
+      this[6]!!.string,
+      this[7]!!.string,
     )
   }
 }
@@ -120,13 +119,13 @@ suspend fun updateStripeCustomer(
       id = $7
     """,
     listOf(
-      sqlS32(0, newVersion),
-      sqlString(1, name),
-      sqlString(2, email),
-      sqlString(3, country),
-      sqlString(4, postalCode),
-      sqlS32(5, expectedVersion),
-      sqlStripeCustomerId(6, id),
+      newVersion.sql,
+      name.sql,
+      email.sql,
+      country.sql,
+      postalCode.sql,
+      expectedVersion.sql,
+      id.sql,
     ),
   )
 }

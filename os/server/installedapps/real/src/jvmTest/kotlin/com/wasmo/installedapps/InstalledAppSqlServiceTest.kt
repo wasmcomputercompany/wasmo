@@ -10,8 +10,9 @@ import dev.wasmo.brevity.receiveOrNull
 import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
 import wasmo.sql.SqlDatabase
-import wasmo.sql.getString
-import wasmo.sql.sqlString
+import wasmo.sql.get
+import wasmo.sql.sql
+import wasmo.sql.string
 
 class InstalledAppSqlServiceTest {
   @InterceptTest
@@ -107,8 +108,8 @@ class InstalledAppSqlServiceTest {
           |)
           """.trimMargin(),
         listOf(
-          sqlString(0, key),
-          sqlString(1, value),
+          key.sql,
+          value.sql,
         ),
       )
     }
@@ -121,10 +122,10 @@ class InstalledAppSqlServiceTest {
           |SELECT value FROM KeyValue WHERE key = $1
           """.trimMargin(),
         listOf(
-          sqlString(0, key),
+          key.sql,
         ),
       ).use { rowIterator ->
-        rowIterator.receiveOrNull()?.getString(0)
+        rowIterator.receiveOrNull()?.let { it[0]?.string }
       }
     }
   }

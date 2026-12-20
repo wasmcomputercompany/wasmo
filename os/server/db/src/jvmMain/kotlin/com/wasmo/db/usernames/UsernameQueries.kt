@@ -1,22 +1,20 @@
 package com.wasmo.db.usernames
 
 import com.wasmo.api.AccountSignInConfig
-import com.wasmo.db.getAccountId
-import com.wasmo.db.getUsernameId
-import com.wasmo.db.sqlAccountId
-import com.wasmo.db.sqlUsername
+import com.wasmo.db.accountId
+import com.wasmo.db.sql
+import com.wasmo.db.usernameId
 import com.wasmo.identifiers.AccountId
 import com.wasmo.identifiers.UsernameSlug
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
 import wasmo.sql.SqlError
 import wasmo.sql.SqlException
-import wasmo.sql.getBool
-import wasmo.sql.getInstant
-import wasmo.sql.getString
-import wasmo.sql.sqlInstant
-import wasmo.sql.sqlS64
-import wasmo.sql.sqlString
+import wasmo.sql.bool
+import wasmo.sql.get
+import wasmo.sql.instant
+import wasmo.sql.sql
+import wasmo.sql.string
 import wasmox.sql.SqlTransaction
 import wasmox.sql.list
 import wasmox.sql.singleOrNull
@@ -44,10 +42,10 @@ suspend fun insertUsername(
     )
     """,
     listOf(
-      sqlInstant(0, createdAt),
-      sqlAccountId(1, accountId),
-      sqlString(2, usernameSlug.value),
-      sqlString(3, usernameSlug.normalizedValue),
+      createdAt.sql,
+      accountId.sql,
+      usernameSlug.value.sql,
+      usernameSlug.normalizedValue.sql,
     ),
   )
 }
@@ -103,9 +101,9 @@ private suspend fun deleteUsername(
   WHERE account_id = $2 AND username = $3 AND deleted_at IS NULL
   """.trimIndent(),
   listOf(
-    sqlInstant(0, deletedAt),
-    sqlAccountId(1, accountId),
-    sqlString(2, username.value),
+    deletedAt.sql,
+    accountId.sql,
+    username.value.sql,
   ),
 )
 
@@ -128,8 +126,8 @@ suspend fun findUsernameOrNull(
     LIMIT $2
     """,
     listOf(
-      sqlAccountId(0, accountId),
-      sqlS64(1, 1),
+      accountId.sql,
+      1L.sql,
     ),
   )
   return rowIterator.singleOrNull {
@@ -161,7 +159,7 @@ suspend fun selectLinkedUsernameOrNullAllowDeleted(
     LIMIT 1
     """,
     listOf(
-      sqlUsername(0, username),
+      username.sql,
     ),
   )
   return rowIterator.singleOrNull {
@@ -181,11 +179,11 @@ suspend fun findAccountId(
       LIMIT 1
     """.trimIndent(),
     listOf(
-      sqlUsername(0, username),
+      username.sql,
     ),
   )
   return rowIterator.singleOrNull {
-    getAccountId(0)
+    this[0]!!.accountId
   }
 }
 
@@ -211,7 +209,7 @@ suspend fun findUsernamesThatCanSignIn(
     LIMIT $1
     """,
     listOf(
-      sqlS64(0, limit),
+      limit.sql,
     )
   )
   return rowIterator.list {
@@ -220,17 +218,17 @@ suspend fun findUsernamesThatCanSignIn(
 }
 
 private fun SqlRow.getUsernameAndSignInConfig(): Pair<DbUsername, AccountSignInConfig> =
-  this.getUsername() to AccountSignInConfig(isPasswordRequired = getBool(6)!!)
+  this.getUsername() to AccountSignInConfig(isPasswordRequired = this[6]!!.bool)
 
 private fun SqlRow.getUsername(): DbUsername =
   DbUsername(
-    id = getUsernameId(0),
-    createdAt = getInstant(1)!!,
-    accountId = getAccountId(2),
-    username = UsernameSlug(getString(3)!!),
-    deletedAt = getInstant(5),
+    id = this[0]!!.usernameId,
+    createdAt = this[1]!!.instant,
+    accountId = this[2]!!.accountId,
+    username = UsernameSlug(this[3]!!.string),
+    deletedAt = this[5]?.instant,
   ).also {
-    val normalizedValue = getString(4)
+    val normalizedValue = this[4]?.string
     check(normalizedValue == it.username.normalizedValue) {
       // This indicates a programming error on the Wasmo side.
       // It means that our normalization algorithm has changed and that we ought to create a DB

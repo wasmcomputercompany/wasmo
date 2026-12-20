@@ -1,13 +1,12 @@
 package com.wasmo.db.schemaversion
 
-import com.wasmo.db.getSchemaVersionId
+import com.wasmo.db.schemaVersionId
 import okio.ByteString
 import wasmo.sql.SqlConnection
-import wasmo.sql.getBytes
-import wasmo.sql.getS64
-import wasmo.sql.sqlBytes
-import wasmo.sql.sqlS32
-import wasmo.sql.sqlS64
+import wasmo.sql.bytes
+import wasmo.sql.get
+import wasmo.sql.s64
+import wasmo.sql.sql
 import wasmox.sql.SqlTransaction
 import wasmox.sql.single
 import wit.wasmo.sql.v0_1_0.SqlRow
@@ -26,7 +25,7 @@ suspend fun getSchemaVersion(): DbSchemaVersion {
   val rowIterator = connection.executeQuery(
     "SELECT id, version, migration_hash FROM DatabaseSchemaVersion WHERE id=$1",
     listOf(
-      sqlS32(0, DB_SCHEMA_VERSION_ID),
+      DB_SCHEMA_VERSION_ID.sql,
     ),
   )
   return rowIterator.single() {
@@ -39,9 +38,9 @@ suspend fun setSchemaVersion(version: Long, migrationHash: ByteString) {
   connection.execute(
     "UPDATE DatabaseSchemaVersion SET version=$1, migration_hash=$2 WHERE id=$3",
     listOf(
-      sqlS64(0, version),
-      sqlBytes(1, migrationHash),
-      sqlS32(2, DB_SCHEMA_VERSION_ID),
+      version.sql,
+      migrationHash.sql,
+      DB_SCHEMA_VERSION_ID.sql,
     ),
   )
 }
@@ -73,15 +72,15 @@ private suspend fun ensureSchemaVersionStored(versionZeroMigrationHash: ByteStri
       ON CONFLICT (id) DO NOTHING;
     """,
     listOf(
-      sqlS32(0, DB_SCHEMA_VERSION_ID), // id
-      sqlS32(1, 0), // version
-      sqlBytes(2, versionZeroMigrationHash), // migration_hash
+      DB_SCHEMA_VERSION_ID.sql, // id
+      0.sql, // version
+      versionZeroMigrationHash.sql, // migration_hash
     ),
   )
 }
 
 private fun SqlRow.getSchemaVersion(): DbSchemaVersion = DbSchemaVersion(
-  id = getSchemaVersionId(0),
-  version = getS64(1)!!,
-  migrationHash = getBytes(2)!!,
+  id = this[0]!!.schemaVersionId,
+  version = this[1]!!.s64,
+  migrationHash = this[2]!!.bytes,
 )

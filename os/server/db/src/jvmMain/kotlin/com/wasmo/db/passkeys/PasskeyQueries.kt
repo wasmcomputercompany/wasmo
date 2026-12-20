@@ -1,18 +1,18 @@
 package com.wasmo.db.passkeys
 
+import com.wasmo.db.accountId
 import com.wasmo.db.decodeJson
-import com.wasmo.db.getAccountId
-import com.wasmo.db.getPasskeyId
-import com.wasmo.db.sqlAccountId
+import com.wasmo.db.passkeyId
+import com.wasmo.db.sql
 import com.wasmo.db.sqlJson
 import com.wasmo.identifiers.AccountId
 import com.wasmo.passkeys.RegistrationRecord
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
-import wasmo.sql.getInstant
-import wasmo.sql.getString
-import wasmo.sql.sqlInstant
-import wasmo.sql.sqlString
+import wasmo.sql.get
+import wasmo.sql.instant
+import wasmo.sql.sql
+import wasmo.sql.string
 import wasmox.sql.list
 import wasmox.sql.singleOrNull
 import wit.wasmo.sql.v0_1_0.SqlRow
@@ -34,7 +34,7 @@ suspend fun findPasskeyByPasskeyId(passkey_id: String): DbPasskey? {
     WHERE passkey_id = $1
     """,
     listOf(
-      sqlString(0, passkey_id),
+      passkey_id.sql,
     ),
   )
 
@@ -64,21 +64,21 @@ suspend fun findPasskeyByPasskeyIdAndAccountId(
       AND account_id = $2
     """,
     listOf(
-      sqlString(0, passkeyId),
-      sqlAccountId(1, accountId),
+      passkeyId.sql,
+      accountId.sql,
     ),
   )
 
   return rowIterator.singleOrNull {
     DbPasskey(
-      getPasskeyId(0),
-      getInstant(1)!!,
-      getAccountId(2),
-      getString(3)!!,
-      getString(4)!!,
-      getString(5),
-      getString(6),
-      decodeJson<RegistrationRecord>(7),
+      id = this[0]!!.passkeyId,
+      createdAt = this[1]!!.instant,
+      accountId = this[2]!!.accountId,
+      passkeyId = this[3]!!.string,
+      aaguid = this[4]!!.string,
+      createdByUserAgent = this[5]?.string,
+      createdByIp = this[6]?.string,
+      registrationRecord = decodeJson<RegistrationRecord>(7),
     )
   }
 }
@@ -102,7 +102,7 @@ suspend fun findPasskeysByAccountId(
     WHERE account_id = $1
     """,
     listOf(
-      sqlAccountId(0, accountId),
+      accountId.sql,
     ),
   )
   return rowIterator.list {
@@ -142,24 +142,24 @@ suspend fun insertPasskey(
     )
     """,
     listOf(
-      sqlInstant(0, createdAt),
-      sqlAccountId(1, accountId),
-      sqlString(2, passkeyId),
-      sqlString(3, aaguid),
-      sqlString(4, createdByUserAgent),
-      sqlString(5, createdByIp),
+      createdAt.sql,
+      accountId.sql,
+      passkeyId.sql,
+      aaguid.sql,
+      createdByUserAgent?.sql,
+      createdByIp?.sql,
       sqlJson<RegistrationRecord>(6, registrationRecord),
     ),
   )
 }
 
 private fun SqlRow.getPasskey(): DbPasskey = DbPasskey(
-  getPasskeyId(0),
-  getInstant(1)!!,
-  getAccountId(2),
-  getString(3)!!,
-  getString(4)!!,
-  getString(5),
-  getString(6),
-  decodeJson<RegistrationRecord>(7),
+  id = this[0]!!.passkeyId,
+  createdAt = this[1]!!.instant,
+  accountId = this[2]!!.accountId,
+  passkeyId = this[3]!!.string,
+  aaguid = this[4]!!.string,
+  createdByUserAgent = this[5]?.string,
+  createdByIp = this[6]?.string,
+  registrationRecord = decodeJson<RegistrationRecord>(7),
 )

@@ -1,18 +1,18 @@
 package com.wasmo.db.passwords
 
-import com.wasmo.db.getAccountId
-import com.wasmo.db.getPasswordDigestId
-import com.wasmo.db.sqlAccountId
+import com.wasmo.db.accountId
+import com.wasmo.db.passwordDigestId
+import com.wasmo.db.sql
 import com.wasmo.identifiers.AccountId
 import com.wasmo.identifiers.PasswordDigest
 import com.wasmo.identifiers.PasswordDigestId
 import kotlin.time.Clock
 import kotlinx.serialization.json.Json
 import wasmo.sql.SqlConnection
-import wasmo.sql.getInstant
-import wasmo.sql.getString
-import wasmo.sql.sqlInstant
-import wasmo.sql.sqlString
+import wasmo.sql.get
+import wasmo.sql.instant
+import wasmo.sql.sql
+import wasmo.sql.string
 import wasmox.sql.single
 import wasmox.sql.singleOrNull
 
@@ -29,15 +29,15 @@ suspend fun findPasswordDigestForAccount(accountId: AccountId): DbPasswordDigest
       WHERE account_id = $1
     """.trimIndent(),
     listOf(
-      sqlAccountId(0, accountId),
+      accountId.sql,
     ),
   )
   return rowIterator.singleOrNull {
     DbPasswordDigest(
-      id = getPasswordDigestId(0),
-      accountId = getAccountId(1),
-      createdAt = getInstant(2)!!,
-      passwordDigest = Json.decodeFromString<PasswordDigest>(getString(3)!!),
+      id = this[0]!!.passwordDigestId,
+      accountId = this[1]!!.accountId,
+      createdAt = this[2]!!.instant,
+      passwordDigest = Json.decodeFromString<PasswordDigest>(this[3]!!.string),
     )
   }
 }
@@ -47,7 +47,7 @@ suspend fun removePasswordDigest(accountId: AccountId) {
   connection.execute(
     "DELETE FROM Password WHERE account_id = $1",
     listOf(
-      sqlAccountId(0, accountId),
+      accountId.sql,
     ),
   )
 }
@@ -76,13 +76,13 @@ suspend fun insertPasswordDigest(
     RETURNING id
     """.trimIndent(),
     listOf(
-      sqlAccountId(0, accountId),
-      sqlInstant(1, now),
-      sqlString(2, Json.encodeToString(passwordDigest)),
+      accountId.sql,
+      now.sql,
+      Json.encodeToString(passwordDigest).sql,
     ),
   )
   return rowIterator.single {
-    getPasswordDigestId(0)
+    this[0]!!.passwordDigestId
   }
 }
 

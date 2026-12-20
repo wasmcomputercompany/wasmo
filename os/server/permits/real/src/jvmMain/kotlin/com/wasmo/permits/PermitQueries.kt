@@ -1,17 +1,15 @@
 package com.wasmo.permits
 
-import com.wasmo.db.getPermitId
+import com.wasmo.db.permitId
 import com.wasmo.identifiers.PermitId
 import com.wasmo.identifiers.PermitType
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
-import wasmo.sql.getInstant
-import wasmo.sql.getS64
-import wasmo.sql.getString
-import wasmo.sql.sqlInstant
-import wasmo.sql.sqlS32
-import wasmo.sql.sqlS64
-import wasmo.sql.sqlString
+import wasmo.sql.get
+import wasmo.sql.instant
+import wasmo.sql.s64
+import wasmo.sql.sql
+import wasmo.sql.string
 import wasmox.sql.list
 import wasmox.sql.single
 import wasmox.sql.singleOrNull
@@ -46,9 +44,9 @@ suspend fun selectPrecedingPermits(
       serial_number DESC
     """,
     listOf(
-      sqlString(0, type.value),
-      sqlString(1, value),
-      sqlInstant(2, now - rateLimit.duration),
+      type.value.sql,
+      value.sql,
+      (now - rateLimit.duration).sql,
     ),
   )
 
@@ -80,9 +78,9 @@ suspend fun selectLatestPermit(
     LIMIT $3
     """,
     listOf(
-      sqlString(0, type.value),
-      sqlString(1, value),
-      sqlS32(2, 1),
+      type.value.sql,
+      value.sql,
+      1.sql,
     ),
   )
 
@@ -117,24 +115,24 @@ suspend fun insertPermit(
     ) RETURNING id
     """,
     listOf(
-      sqlString(0, type.value),
-      sqlString(1, value),
-      sqlS64(2, count),
-      sqlS64(3, serialNumber),
-      sqlInstant(4, acquireAt),
+      type.value.sql,
+      value.sql,
+      count.sql,
+      serialNumber.sql,
+      acquireAt.sql,
     ),
   )
 
   return rowIterator.single {
-    getPermitId(0)
+    this[0]!!.permitId
   }
 }
 
 private fun SqlRow.getPermit() = DbPermit(
-  id = getPermitId(0),
-  type = PermitType(getString(1)!!),
-  value = getString(2)!!,
-  count = getS64(3)!!,
-  serialNumber = getS64(4)!!,
-  acquireAt = getInstant(5)!!,
+  id = this[0]!!.permitId,
+  type = PermitType(this[1]!!.string),
+  value = this[2]!!.string,
+  count = this[3]!!.s64,
+  serialNumber = this[4]!!.s64,
+  acquireAt = this[5]!!.instant,
 )

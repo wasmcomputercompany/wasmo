@@ -2,10 +2,10 @@ package com.wasmo.sql.testing
 
 import dev.wasmo.brevity.receiveOrNull
 import wasmo.sql.SqlConnection
-import wasmo.sql.getS64
-import wasmo.sql.getString
-import wasmo.sql.sqlS64
-import wasmo.sql.sqlString
+import wasmo.sql.get
+import wasmo.sql.s64
+import wasmo.sql.sql
+import wasmo.sql.string
 
 suspend fun SqlConnection.createTableBalances() {
   execute(
@@ -23,8 +23,8 @@ suspend fun SqlConnection.insertBalances(vararg balances: Balance) {
     execute(
       """INSERT INTO Balances (id, amount) VALUES ($1, $2)""",
       listOf(
-        sqlString(0, balance.id),
-        sqlS64(1, balance.amount),
+        balance.id.sql,
+        balance.amount.sql,
       ),
     )
   }
@@ -35,8 +35,8 @@ suspend fun SqlConnection.updateBalances(vararg balances: Balance) {
     val rowCount = execute(
       """UPDATE Balances SET amount = $1 WHERE id = $2""",
       listOf(
-        sqlS64(0, balance.amount),
-        sqlString(1, balance.id),
+        balance.amount.sql,
+        balance.id.sql,
       ),
     )
     check(rowCount == 1UL) { "expected 1 row updated for ${balance.id}" }
@@ -50,8 +50,8 @@ suspend fun SqlConnection.allBalances(): List<Balance> {
         val row = rowIterator.receiveOrNull() ?: break
         add(
           Balance(
-            id = row.getString(0)!!,
-            amount = row.getS64(1)!!,
+            id = row[0]!!.string,
+            amount = row[1]!!.s64,
           ),
         )
       }
