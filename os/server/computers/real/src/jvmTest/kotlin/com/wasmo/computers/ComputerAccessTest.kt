@@ -64,7 +64,7 @@ class ComputerAccessTest {
     val userAInstalledApp = userAComputer.installApp(app)
 
     val userARecipesApp = userAInstalledApp.load() as RecipesApp
-    userARecipesApp.platform.objectStore.put(
+    userARecipesApp.host.objectStore.put(
       PutObjectRequest(
         key = "www/pizza.txt",
         value = "Ham and Pineapple".encodeUtf8(),
@@ -77,7 +77,7 @@ class ComputerAccessTest {
     val userBInstalledApp = userBComputer.installApp(app)
 
     val userBRecipesApp = userBInstalledApp.load() as RecipesApp
-    userBRecipesApp.platform.objectStore.put(
+    userBRecipesApp.host.objectStore.put(
       PutObjectRequest(
         key = "www/pizza.txt",
         value = "Pepperoni".encodeUtf8(),
