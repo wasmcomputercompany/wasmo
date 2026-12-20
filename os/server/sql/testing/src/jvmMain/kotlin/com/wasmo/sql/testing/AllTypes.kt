@@ -15,6 +15,16 @@ import wasmo.sql.getS32
 import wasmo.sql.getS64
 import wasmo.sql.getString
 import wasmo.sql.getUuid
+import wasmo.sql.sqlBool
+import wasmo.sql.sqlBytes
+import wasmo.sql.sqlF32
+import wasmo.sql.sqlF64
+import wasmo.sql.sqlInstant
+import wasmo.sql.sqlJson
+import wasmo.sql.sqlS32
+import wasmo.sql.sqlS64
+import wasmo.sql.sqlString
+import wasmo.sql.sqlUuid
 import wit.wasmo.json.v0_1_0.JsonLiteral
 
 data class AllTypes(
@@ -61,18 +71,19 @@ suspend fun SqlConnection.insertIntoAllTypes(value: AllTypes) {
       $6, $7, $8, $9, $10
     )
     """,
-  ) {
-    bindBool(0, value.valueBool)
-    bindS32(1, value.valueS32)
-    bindS64(2, value.valueS64)
-    bindF32(3, value.valueF32)
-    bindF64(4, value.valueF64)
-    bindInstant(5, value.valueInstant)
-    bindString(6, value.valueString)
-    bindBytes(7, value.valueBytes)
-    bindUuid(8, value.valueUuid)
-    bindJson(9, value.valueJson)
-  }
+    listOf(
+      sqlBool(0, value.valueBool),
+      sqlS32(1, value.valueS32),
+      sqlS64(2, value.valueS64),
+      sqlF32(3, value.valueF32),
+      sqlF64(4, value.valueF64),
+      sqlInstant(5, value.valueInstant),
+      sqlString(6, value.valueString),
+      sqlBytes(7, value.valueBytes),
+      sqlUuid(8, value.valueUuid),
+      sqlJson(9, value.valueJson),
+    ),
+  )
 }
 
 suspend fun SqlConnection.selectFromAllTypes(): List<AllTypes> {
@@ -84,8 +95,7 @@ suspend fun SqlConnection.selectFromAllTypes(): List<AllTypes> {
         value_instant, value_string, value_bytes, value_uuid, value_json
       FROM AllTypes
       """,
-    ) {
-    }.use { rowIterator ->
+    ).use { rowIterator ->
       while (true) {
         val row = rowIterator.receiveOrNull() ?: break
         add(

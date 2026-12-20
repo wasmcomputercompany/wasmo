@@ -24,29 +24,30 @@ import com.wasmo.identifiers.UsernameId
 import com.wasmo.identifiers.UsernameSlug
 import com.wasmo.identifiers.WasmoFileAddress
 import com.wasmo.identifiers.WasmoFileAddress.Companion.toWasmoFileAddress
-import wasmo.sql.SqlBinder
 import wasmo.sql.getS64
 import wasmo.sql.getString
+import wasmo.sql.sqlS64
+import wasmo.sql.sqlString
 import wit.wasmo.sql.v0_1_0.SqlRow
 
-fun SqlBinder.bindAccountId(index: Int, value: AccountId?) = bindS64(index, value?.id)
-fun SqlBinder.bindAppSlug(index: Int, value: AppSlug?) = bindString(index, value?.value)
-fun SqlBinder.bindComputerAccessId(index: Int, value: ComputerAccessId?) = bindS64(index, value?.id)
-fun SqlBinder.bindComputerId(index: Int, value: ComputerId?) = bindS64(index, value?.id)
-fun SqlBinder.bindComputerSlug(index: Int, value: ComputerSlug?) = bindString(index, value?.value)
-fun SqlBinder.bindComputerSpecId(index: Int, value: ComputerSpecId?) = bindS64(index, value?.id)
-fun SqlBinder.bindCookieId(index: Int, value: CookieId?) = bindS64(index, value?.id)
-fun SqlBinder.bindInstalledAppId(index: Int, value: InstalledAppId?) = bindS64(index, value?.id)
-fun SqlBinder.bindInstalledAppReleaseId(index: Int, value: InstalledAppReleaseId?) = bindS64(index, value?.id)
-fun SqlBinder.bindInstalledAppDatabaseId(index: Int, value: InstalledAppDatabaseId?) = bindS64(index, value?.id)
-fun SqlBinder.bindDatabaseSlug(index: Int, value: DatabaseSlug?) = bindString(index, value?.value)
-fun SqlBinder.bindInviteId(index: Int, value: InviteId?) = bindS64(index, value?.id)
-fun SqlBinder.bindPasskeyId(index: Int, value: PasskeyId?) = bindS64(index, value?.id)
-fun SqlBinder.bindStripeCustomerId(index: Int, value: StripeCustomerId?) = bindS64(index, value?.id)
-fun SqlBinder.bindSubscriptionPeriodId(index: Int, value: SubscriptionPeriodId?) = bindS64(index, value?.id)
-fun SqlBinder.bindUsername(index: Int, value: UsernameSlug?) = bindString(index, value?.value)
-fun SqlBinder.bindUserId(index: Int, value: UserId?) = bindS64(index, value?.id)
-fun SqlBinder.bindWasmoFileAddress(index: Int, value: WasmoFileAddress?) = bindString(index, value?.toString())
+fun sqlAccountId(index: Int, value: AccountId?) = sqlS64(index, value?.id)
+fun sqlAppSlug(index: Int, value: AppSlug?) = sqlString(index, value?.value)
+fun sqlComputerAccessId(index: Int, value: ComputerAccessId?) = sqlS64(index, value?.id)
+fun sqlComputerId(index: Int, value: ComputerId?) = sqlS64(index, value?.id)
+fun sqlComputerSlug(index: Int, value: ComputerSlug?) = sqlString(index, value?.value)
+fun sqlComputerSpecId(index: Int, value: ComputerSpecId?) = sqlS64(index, value?.id)
+fun sqlCookieId(index: Int, value: CookieId?) = sqlS64(index, value?.id)
+fun sqlInstalledAppId(index: Int, value: InstalledAppId?) = sqlS64(index, value?.id)
+fun sqlInstalledAppReleaseId(index: Int, value: InstalledAppReleaseId?) = sqlS64(index, value?.id)
+fun sqlInstalledAppDatabaseId(index: Int, value: InstalledAppDatabaseId?) = sqlS64(index, value?.id)
+fun sqlDatabaseSlug(index: Int, value: DatabaseSlug?) = sqlString(index, value?.value)
+fun sqlInviteId(index: Int, value: InviteId?) = sqlS64(index, value?.id)
+fun sqlPasskeyId(index: Int, value: PasskeyId?) = sqlS64(index, value?.id)
+fun sqlStripeCustomerId(index: Int, value: StripeCustomerId?) = sqlS64(index, value?.id)
+fun sqlSubscriptionPeriodId(index: Int, value: SubscriptionPeriodId?) = sqlS64(index, value?.id)
+fun sqlUsername(index: Int, value: UsernameSlug?) = sqlString(index, value?.value)
+fun sqlUserId(index: Int, value: UserId?) = sqlS64(index, value?.id)
+fun sqlWasmoFileAddress(index: Int, value: WasmoFileAddress?) = sqlString(index, value?.toString())
 
 fun SqlRow.getAccountId(index: Int) = AccountId(getS64(index)!!)
 fun SqlRow.getAccountIdOrNull(index: Int) = getS64(index)?.let { AccountId(it) }

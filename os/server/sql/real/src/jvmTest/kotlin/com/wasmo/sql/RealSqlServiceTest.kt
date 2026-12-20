@@ -30,6 +30,7 @@ import okio.ByteString
 import okio.ByteString.Companion.encodeUtf8
 import wasmo.sql.getJson
 import wasmo.sql.getString
+import wasmo.sql.sqlString
 import wit.wasmo.json.v0_1_0.JsonLiteral
 
 class RealSqlServiceTest {
@@ -185,9 +186,12 @@ class RealSqlServiceTest {
 
       val queryDinnerTable = "SELECT * FROM Dinner WHERE location = $1"
       val location = "Dining room"
-      connection.executeQuery(queryDinnerTable) {
-        this.bindString(0, location)
-      }
+      connection.executeQuery(
+        queryDinnerTable,
+        listOf(
+          sqlString(0, location),
+        ),
+      )
 
       val queryStarted = tester.events.removeLast().assertIsInstanceOf<SqlExecuteStartedEvent>()
       assertThat(queryStarted.query).isEqualTo(queryDinnerTable)
@@ -242,7 +246,7 @@ class RealSqlServiceTest {
   }
 }
 
-inline fun <reified T: Any> Any.assertIsInstanceOf(): T {
+inline fun <reified T : Any> Any.assertIsInstanceOf(): T {
   assertThat(this).isInstanceOf<T>()
   return this as T
 }

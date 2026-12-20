@@ -8,6 +8,10 @@ import wasmo.sql.SqlConnection
 import wasmo.sql.getInstant
 import wasmo.sql.getS64
 import wasmo.sql.getString
+import wasmo.sql.sqlInstant
+import wasmo.sql.sqlS32
+import wasmo.sql.sqlS64
+import wasmo.sql.sqlString
 import wasmox.sql.list
 import wasmox.sql.single
 import wasmox.sql.singleOrNull
@@ -41,11 +45,12 @@ suspend fun selectPrecedingPermits(
     ORDER BY
       serial_number DESC
     """,
-  ) {
-    bindString(0, type.value)
-    bindString(1, value)
-    bindInstant(2, now - rateLimit.duration)
-  }
+    listOf(
+      sqlString(0, type.value),
+      sqlString(1, value),
+      sqlInstant(2, now - rateLimit.duration),
+    ),
+  )
 
   return rowIterator.list {
     getPermit()
@@ -74,11 +79,12 @@ suspend fun selectLatestPermit(
       serial_number DESC
     LIMIT $3
     """,
-  ) {
-    bindString(0, type.value)
-    bindString(1, value)
-    bindS32(2, 1)
-  }
+    listOf(
+      sqlString(0, type.value),
+      sqlString(1, value),
+      sqlS32(2, 1),
+    ),
+  )
 
   return rowIterator.singleOrNull {
     getPermit()
@@ -110,13 +116,14 @@ suspend fun insertPermit(
       $5
     ) RETURNING id
     """,
-  ) {
-    bindString(0, type.value)
-    bindString(1, value)
-    bindS64(2, count)
-    bindS64(3, serialNumber)
-    bindInstant(4, acquireAt)
-  }
+    listOf(
+      sqlString(0, type.value),
+      sqlString(1, value),
+      sqlS64(2, count),
+      sqlS64(3, serialNumber),
+      sqlInstant(4, acquireAt),
+    ),
+  )
 
   return rowIterator.single {
     getPermitId(0)

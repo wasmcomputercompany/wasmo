@@ -1,13 +1,13 @@
 package com.wasmo.db.installedapps
 
-import com.wasmo.db.bindComputerId
-import com.wasmo.db.bindInstalledAppId
-import com.wasmo.db.bindInstalledAppReleaseId
-import com.wasmo.db.bindJson
 import com.wasmo.db.decodeJson
 import com.wasmo.db.getComputerId
 import com.wasmo.db.getInstalledAppId
 import com.wasmo.db.getInstalledAppReleaseId
+import com.wasmo.db.sqlComputerId
+import com.wasmo.db.sqlInstalledAppId
+import com.wasmo.db.sqlInstalledAppReleaseId
+import com.wasmo.db.sqlJson
 import com.wasmo.identifiers.ComputerId
 import com.wasmo.identifiers.InstalledAppId
 import com.wasmo.identifiers.InstalledAppReleaseId
@@ -16,6 +16,8 @@ import kotlin.time.Instant
 import wasmo.sql.SqlConnection
 import wasmo.sql.getInstant
 import wasmo.sql.getS64
+import wasmo.sql.sqlInstant
+import wasmo.sql.sqlS64
 import wasmox.sql.single
 import wasmox.sql.singleOrNull
 
@@ -44,13 +46,14 @@ suspend fun insertInstalledAppRelease(
       $5
     ) RETURNING id
     """,
-  ) {
-    bindInstant(0, firstActiveAt)
-    bindComputerId(1, computerId)
-    bindInstalledAppId(2, installedAppId)
-    bindS64(3, appVersion)
-    bindJson(4, appManifestData)
-  }
+    listOf(
+      sqlInstant(0, firstActiveAt),
+      sqlComputerId(1, computerId),
+      sqlInstalledAppId(2, installedAppId),
+      sqlS64(3, appVersion),
+      sqlJson(4, appManifestData),
+    ),
+  )
   return rowIterator.single {
     getInstalledAppReleaseId(0)
   }
@@ -72,10 +75,11 @@ suspend fun selectInstalledAppReleaseById(
     FROM InstalledAppRelease
     WHERE id = $1
     LIMIT 1
-    """
-  ) {
-    bindInstalledAppReleaseId(0, id)
-  }
+    """,
+    listOf(
+      sqlInstalledAppReleaseId(0, id),
+    )
+  )
 
   return rowIterator.singleOrNull {
     DbInstalledAppRelease(

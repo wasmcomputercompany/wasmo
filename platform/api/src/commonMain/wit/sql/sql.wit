@@ -24,7 +24,7 @@ interface types {
     execute-query: async func(
       sql: string,
       parameters: list<option<sql-value>>,
-    ) -> result<row-iterator, sql-error>;
+    ) -> result<stream<sql-row>, sql-error>;
   }
 
   @since(version = 0.1.0)
@@ -43,12 +43,6 @@ interface types {
 
   @since(version = 0.1.0)
   type sql-row = list<option<sql-value>>;
-
-  @since(version = 0.1.0)
-  resource row-iterator {
-    /// Returns none if there is no next row.
-    next: async func() -> result<option<sql-row>, sql-error>;
-  }
 
   /// See the Postgresql docs for an explanation of each of these properties.
   /// https://www.postgresql.org/docs/current/protocol-error-fields.html

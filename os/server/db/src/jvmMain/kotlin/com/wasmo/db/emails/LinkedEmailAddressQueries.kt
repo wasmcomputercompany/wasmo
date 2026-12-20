@@ -1,14 +1,17 @@
 package com.wasmo.db.emails
 
-import com.wasmo.db.bindAccountId
 import com.wasmo.db.getAccountId
 import com.wasmo.db.getLinkedEmailAddressId
+import com.wasmo.db.sqlAccountId
 import com.wasmo.identifiers.AccountId
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
 import wasmo.sql.getBool
 import wasmo.sql.getInstant
 import wasmo.sql.getString
+import wasmo.sql.sqlBool
+import wasmo.sql.sqlInstant
+import wasmo.sql.sqlString
 import wasmox.sql.list
 import wasmox.sql.singleOrNull
 import wit.wasmo.sql.v0_1_0.SqlRow
@@ -19,7 +22,7 @@ suspend fun insertLinkedEmailAddress(
   accountId: AccountId,
   emailAddress: String,
   active: Boolean,
-): Long {
+): ULong {
   return connection.execute(
     """
     INSERT INTO LinkedEmailAddress(
@@ -35,12 +38,13 @@ suspend fun insertLinkedEmailAddress(
       $4
     )
     """,
-  ) {
-    bindInstant(0, createdAt)
-    bindAccountId(1, accountId)
-    bindString(2, emailAddress)
-    bindBool(3, active)
-  }
+    listOf(
+      sqlInstant(0, createdAt),
+      sqlAccountId(1, accountId),
+      sqlString(2, emailAddress),
+      sqlBool(3, active),
+    ),
+  )
 }
 
 context(connection: SqlConnection)
@@ -60,10 +64,11 @@ suspend fun selectLinkedEmailAddressOrNull(
       email_address = $1 AND
       active = $2
     """,
-  ) {
-    bindString(0, emailAddress)
-    bindBool(1, true)
-  }
+    listOf(
+      sqlString(0, emailAddress),
+      sqlBool(1, true),
+    ),
+  )
 
   return rowIterator.singleOrNull {
     getLinkedEmailAddress()
@@ -86,9 +91,10 @@ suspend fun findLinkedEmailAddresses(
     WHERE account_id = $1
     ORDER BY created_at
     """,
-  ) {
-    bindAccountId(0, accountId)
-  }
+    listOf(
+      sqlAccountId(0, accountId),
+    ),
+  )
   return rowIterator.list {
     getLinkedEmailAddress()
   }
