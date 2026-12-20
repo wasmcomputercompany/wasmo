@@ -2,11 +2,12 @@ package wasmox.sql
 
 import dev.wasmo.brevity.Stream
 import dev.wasmo.brevity.receiveOrNull
-import okio.use
-import wasmo.sql.SqlConnection
 import wasmo.sql.SqlDatabase
 import wasmo.sql.SqlException
+import wasmo.sql.execute
+import wit.wasmo.sql.v0_1_0.SqlConnection
 import wit.wasmo.sql.v0_1_0.SqlRow
+import wit.wasmo.sql.v0_1_0.SqlValue
 
 suspend fun <T> SqlDatabase.transaction(
   attemptCount: Int = 1,
@@ -59,16 +60,26 @@ suspend fun <T> SqlDatabase.withConnection(block: suspend context(SqlConnection)
   }
 }
 
-interface SqlTransaction : SqlConnection {
-  val sqlConnection: SqlConnection
+abstract class SqlTransaction : SqlConnection() {
+  abstract val sqlConnection: SqlConnection
 
-  fun afterCommit(function: () -> Unit)
+  abstract fun afterCommit(function: () -> Unit)
 }
 
 internal class RealSqlTransaction(
   override val sqlConnection: SqlConnection,
-) : SqlConnection by sqlConnection, SqlTransaction {
+) : SqlTransaction() {
   val afterCommitActions = mutableListOf<() -> Unit>()
+
+  override suspend fun execute(
+    sql: String,
+    parameters: List<SqlValue?>,
+  ): ULong = sqlConnection.execute(sql, parameters)
+
+  override suspend fun executeQuery(
+    sql: String,
+    parameters: List<SqlValue?>,
+  ): Stream.Receiver<SqlRow> = sqlConnection.executeQuery(sql, parameters)
 
   override fun afterCommit(function: () -> Unit) {
     afterCommitActions += function

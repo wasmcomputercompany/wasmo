@@ -6,7 +6,7 @@ import com.wasmo.permits.PermitService.Hook
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlin.time.Instant
-import wasmo.sql.SqlConnection
+import wit.wasmo.sql.v0_1_0.SqlConnection
 
 /**
  * A very simplistic permit issuing system.

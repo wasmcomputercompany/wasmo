@@ -12,7 +12,6 @@ import com.wasmo.identifiers.ComputerId
 import com.wasmo.identifiers.ComputerSlug
 import com.wasmo.identifiers.UserId
 import kotlin.time.Instant
-import wasmo.sql.SqlConnection
 import wasmo.sql.get
 import wasmo.sql.instant
 import wasmo.sql.s64
@@ -20,6 +19,7 @@ import wasmo.sql.sql
 import wasmox.sql.list
 import wasmox.sql.single
 import wasmox.sql.singleOrNull
+import wit.wasmo.sql.v0_1_0.SqlConnection
 import wit.wasmo.sql.v0_1_0.SqlRow
 
 context(connection: SqlConnection)

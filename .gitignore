@@ -1,6 +1,5 @@
 .gradle
 .kotlin
-.idea
 .DS_Store
 build
 kotlin-js-store/yarn.lock
@@ -15,3 +14,8 @@ Cargo.lock
 # wkg
 wkg.lock
 wkg
+
+# IntelliJ shared project settings.
+.idea/*
+**/.idea
+!.idea/IntelliLang.xml

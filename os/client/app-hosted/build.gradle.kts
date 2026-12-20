@@ -13,6 +13,7 @@ kotlin {
     commonMain {
       dependencies {
         implementation(projects.os.client.app)
+        implementation(projects.os.logging)
       }
     }
   }

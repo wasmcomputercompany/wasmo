@@ -8,13 +8,13 @@ import com.wasmo.db.sqlJson
 import com.wasmo.identifiers.AccountId
 import com.wasmo.passkeys.RegistrationRecord
 import kotlin.time.Instant
-import wasmo.sql.SqlConnection
 import wasmo.sql.get
 import wasmo.sql.instant
 import wasmo.sql.sql
 import wasmo.sql.string
 import wasmox.sql.list
 import wasmox.sql.singleOrNull
+import wit.wasmo.sql.v0_1_0.SqlConnection
 import wit.wasmo.sql.v0_1_0.SqlRow
 
 context(connection: SqlConnection)

@@ -6,13 +6,13 @@ import com.wasmo.db.sql
 import com.wasmo.identifiers.AccountId
 import com.wasmo.identifiers.InviteId
 import kotlin.time.Instant
-import wasmo.sql.SqlConnection
 import wasmo.sql.get
 import wasmo.sql.instant
 import wasmo.sql.s64
 import wasmo.sql.sql
 import wasmo.sql.string
 import wasmox.sql.singleOrNull
+import wit.wasmo.sql.v0_1_0.SqlConnection
 
 context(connection: SqlConnection)
 suspend fun findInvitesByClaimedBy(

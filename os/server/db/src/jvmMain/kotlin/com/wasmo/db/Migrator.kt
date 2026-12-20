@@ -14,7 +14,7 @@ import okio.ByteString
 import okio.ByteString.Companion.encodeUtf8
 import okio.FileSystem
 import okio.Path.Companion.toPath
-import wasmo.sql.SqlException
+import wasmo.sql.execute
 import wasmox.sql.SqlTransaction
 
 interface Migrator {

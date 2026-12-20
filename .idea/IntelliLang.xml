@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="LanguageInjectionConfiguration">
+    <injection language="PostgreSQL" injector-id="kotlin">
+      <display-name>Wasmo SQL</display-name>
+      <single-file value="false" />
+      <place><![CDATA[kotlinParameter().ofFunction(0, kotlinFunction().withName("execute").definedInClass("wit.wasmo.sql.v0_1_0.SqlConnection"))]]></place>
+      <place><![CDATA[kotlinParameter().ofFunction(0, kotlinFunction().withName("execute").definedInPackage("wasmo.sql"))]]></place>
+      <place><![CDATA[kotlinParameter().ofFunction(0, kotlinFunction().withName("executeQuery").definedInClass("wasmo.sql"))]]></place>
+      <place><![CDATA[kotlinParameter().ofFunction(0, kotlinFunction().withName("executeQuery").definedInClass("wit.wasmo.sql.v0_1_0.SqlConnection"))]]></place>
+    </injection>
+  </component>
+</project>

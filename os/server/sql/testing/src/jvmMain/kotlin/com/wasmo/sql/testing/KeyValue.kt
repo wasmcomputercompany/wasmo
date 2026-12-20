@@ -1,8 +1,9 @@
 package com.wasmo.sql.testing
 
-import wasmo.sql.SqlConnection
+import wasmo.sql.execute
 import wasmo.sql.sql
 import wit.wasmo.json.v0_1_0.JsonLiteral
+import wit.wasmo.sql.v0_1_0.SqlConnection
 
 suspend fun SqlConnection.createTableKeyValues() {
   execute(

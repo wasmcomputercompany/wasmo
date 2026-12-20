@@ -6,6 +6,7 @@ import kotlin.uuid.Uuid
 import okio.ByteString
 import okio.Closeable
 import wit.wasmo.json.v0_1_0.JsonLiteral
+import wit.wasmo.sql.v0_1_0.SqlConnection
 import wit.wasmo.sql.v0_1_0.SqlError as WitSqlError
 import wit.wasmo.sql.v0_1_0.SqlRow
 import wit.wasmo.sql.v0_1_0.SqlValue
@@ -28,19 +29,11 @@ interface SqlDatabase : Closeable {
   suspend fun newConnection(): SqlConnection
 }
 
-interface SqlConnection : Closeable {
-  /** Return the number of rows in an UPDATE, INSERT, or DELETE clause. */
-  suspend fun execute(
-    @Language("SQL") sql: String,
-    parameters: List<SqlValue?> = listOf(),
-  ): ULong
+suspend fun SqlConnection.execute(sql: String): ULong =
+  execute(sql, listOf())
 
-  /** Return the rows in a SELECT clause. */
-  suspend fun executeQuery(
-    @Language("SQL") sql: String,
-    parameters: List<SqlValue?> = listOf(),
-  ): Stream.Receiver<SqlRow>
-}
+suspend fun SqlConnection.executeQuery(sql: String): Stream.Receiver<SqlRow> =
+  executeQuery(sql, listOf())
 
 open class SqlException(
   val error: WitSqlError,

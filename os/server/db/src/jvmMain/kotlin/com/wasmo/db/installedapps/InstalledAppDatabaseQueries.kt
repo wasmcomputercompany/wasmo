@@ -8,13 +8,13 @@ import com.wasmo.identifiers.DatabaseSlug
 import com.wasmo.identifiers.InstalledAppDatabaseId
 import com.wasmo.identifiers.InstalledAppId
 import kotlin.time.Instant
-import wasmo.sql.SqlConnection
 import wasmo.sql.get
 import wasmo.sql.instant
 import wasmo.sql.s64
 import wasmo.sql.sql
 import wasmox.sql.list
 import wasmox.sql.single
+import wit.wasmo.sql.v0_1_0.SqlConnection
 import wit.wasmo.sql.v0_1_0.SqlRow
 
 context(connection: SqlConnection)

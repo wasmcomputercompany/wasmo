@@ -24,10 +24,10 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import okio.ByteString.Companion.toByteString
-import wasmo.sql.SqlConnection
 import wasmo.sql.SqlDatabase
 import wasmo.sql.SqlException
 import wit.wasmo.json.v0_1_0.JsonLiteral
+import wit.wasmo.sql.v0_1_0.SqlConnection
 import wit.wasmo.sql.v0_1_0.SqlError
 import wit.wasmo.sql.v0_1_0.SqlRow
 import wit.wasmo.sql.v0_1_0.SqlValue
@@ -79,7 +79,7 @@ internal class RealSqlConnection(
   private val closeListener: CloseListener,
   private val vertxRowMetadataHack: VertxRowMetadataHack,
   private val eventListener: EventListener,
-) : OsSqlConnection {
+) : OsSqlConnection() {
   private val closeTracker = CloseTracker()
 
 
