@@ -12,6 +12,7 @@ kotlin {
   sourceSets {
     val jvmMain by getting {
       dependencies {
+        implementation(libs.brevity)
         implementation(libs.kotlinx.coroutines.core)
         implementation(libs.ktor.server.core)
         implementation(libs.ktor.server.netty)

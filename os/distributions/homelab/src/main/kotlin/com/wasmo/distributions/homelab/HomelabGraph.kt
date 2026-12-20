@@ -43,7 +43,7 @@ import com.wasmo.wiring.WasmoService
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
 import io.ktor.server.engine.EmbeddedServer
-import wasmo.sql.SqlDatabase
+import wit.wasmo.sql.v0_1_0.SqlDatabase
 
 @DependencyGraph(
   scope = OsScope::class,

@@ -6,11 +6,11 @@ import com.wasmo.jobs.OsJobQueue
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlin.time.Instant
-import wasmo.sql.SqlDatabase
 import wasmox.sql.transaction
 import wit.wasmo.jobs.v0_1_0.Job
 import wit.wasmo.jobs.v0_1_0.JobQueue
 import wit.wasmo.jobs.v0_1_0.JobQueueFactory
+import wit.wasmo.sql.v0_1_0.SqlDatabase
 
 /**
  * Adapts the platform's installed app [JobQueue] to the OS job queue.

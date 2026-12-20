@@ -7,6 +7,7 @@ import okio.ByteString
 import okio.Closeable
 import wit.wasmo.json.v0_1_0.JsonLiteral
 import wit.wasmo.sql.v0_1_0.SqlConnection
+import wit.wasmo.sql.v0_1_0.SqlDatabase
 import wit.wasmo.sql.v0_1_0.SqlError as WitSqlError
 import wit.wasmo.sql.v0_1_0.SqlRow
 import wit.wasmo.sql.v0_1_0.SqlValue
@@ -20,13 +21,6 @@ interface SqlService : Closeable {
    * default database.
    */
   suspend fun getOrCreate(name: String = ""): SqlDatabase
-}
-
-/**
- * Closing a database cancels all in-flight calls.
- */
-interface SqlDatabase : Closeable {
-  suspend fun newConnection(): SqlConnection
 }
 
 suspend fun SqlConnection.execute(sql: String): ULong =

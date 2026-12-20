@@ -16,7 +16,7 @@ import io.ktor.server.netty.Netty
 import kotlin.coroutines.ContinuationInterceptor
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import wasmo.sql.SqlDatabase
+import wit.wasmo.sql.v0_1_0.SqlDatabase
 
 /**
  * Each subclass is its own particular distribution of Wasmo OS.

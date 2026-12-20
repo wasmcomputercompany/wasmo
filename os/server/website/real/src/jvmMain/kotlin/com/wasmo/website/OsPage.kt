@@ -22,8 +22,8 @@ import com.wasmo.framework.Url
 import dev.zacsweers.metro.ClassKey
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
-import wasmo.sql.SqlDatabase
 import wasmox.sql.transaction
+import wit.wasmo.sql.v0_1_0.SqlDatabase
 
 /**
  * We serve the same page to most routes, with different embedded page data.

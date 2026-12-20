@@ -42,8 +42,8 @@ import okio.FileSystem
 import okio.Path
 import wasmo.http.FakeHttpService
 import wasmo.objectstore.FakeObjectStore
-import wasmo.sql.SqlDatabase
 import wasmo.time.FakeClock
+import wit.wasmo.sql.v0_1_0.SqlDatabase
 
 @DependencyGraph(
   scope = OsScope::class,

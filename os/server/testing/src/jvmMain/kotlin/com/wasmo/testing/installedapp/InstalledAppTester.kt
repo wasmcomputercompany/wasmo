@@ -15,8 +15,8 @@ import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import okhttp3.HttpUrl
 import wasmo.app.WasmoApp
-import wasmo.sql.SqlDatabase
 import wasmox.sql.transaction
+import wit.wasmo.sql.v0_1_0.SqlDatabase
 
 /**
  * Tests an app installed on a specific computer.

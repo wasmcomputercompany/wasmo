@@ -12,8 +12,8 @@ import com.wasmo.framework.toHttpUrl
 import dev.zacsweers.metro.ClassKey
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
-import wasmo.sql.SqlDatabase
 import wasmox.sql.transaction
+import wit.wasmo.sql.v0_1_0.SqlDatabase
 
 @Inject
 @ClassKey

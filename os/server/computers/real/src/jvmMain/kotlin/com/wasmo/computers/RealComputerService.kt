@@ -16,9 +16,9 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlin.time.Clock
 import okhttp3.HttpUrl
-import wasmo.sql.SqlDatabase
 import wasmox.sql.SqlTransaction
 import wasmox.sql.transaction
+import wit.wasmo.sql.v0_1_0.SqlDatabase
 
 @Inject
 @SingleIn(ComputerScope::class)

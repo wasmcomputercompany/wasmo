@@ -19,8 +19,8 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import kotlin.time.Clock
 import org.postgresql.util.PSQLException
-import wasmo.sql.SqlDatabase
 import wasmox.sql.transaction
+import wit.wasmo.sql.v0_1_0.SqlDatabase
 
 @Inject
 @ClassKey

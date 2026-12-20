@@ -14,8 +14,8 @@ import com.wasmo.framework.toWasmoUrl
 import dev.zacsweers.metro.ClassKey
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
-import wasmo.sql.SqlDatabase
 import wasmox.sql.transaction
+import wit.wasmo.sql.v0_1_0.SqlDatabase
 
 /**
  * Figure the right [InstalledAppHttpService] to call, and call it as the right caller.

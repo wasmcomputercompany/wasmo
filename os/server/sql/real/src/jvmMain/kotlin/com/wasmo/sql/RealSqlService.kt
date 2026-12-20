@@ -9,8 +9,8 @@ import dev.wasmo.brevity.HostThread
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
-import wasmo.sql.SqlDatabase
 import wasmo.sql.SqlService
+import wit.wasmo.sql.v0_1_0.SqlDatabase
 
 /**
  * Provisions databases for applications.

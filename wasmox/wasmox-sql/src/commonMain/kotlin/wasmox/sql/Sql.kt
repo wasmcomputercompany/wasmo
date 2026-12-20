@@ -2,10 +2,10 @@ package wasmox.sql
 
 import dev.wasmo.brevity.Stream
 import dev.wasmo.brevity.receiveOrNull
-import wasmo.sql.SqlDatabase
 import wasmo.sql.SqlException
 import wasmo.sql.execute
 import wit.wasmo.sql.v0_1_0.SqlConnection
+import wit.wasmo.sql.v0_1_0.SqlDatabase
 import wit.wasmo.sql.v0_1_0.SqlRow
 import wit.wasmo.sql.v0_1_0.SqlValue
 

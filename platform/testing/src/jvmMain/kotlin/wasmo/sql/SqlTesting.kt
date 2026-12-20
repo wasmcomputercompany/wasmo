@@ -8,6 +8,7 @@ import com.wasmo.sql.WasmoPostgresqlConfig
 import com.wasmo.sql.asSqlDatabase
 import dev.wasmo.brevity.testing.TestHostThread
 import kotlinx.coroutines.test.TestScope
+import wit.wasmo.sql.v0_1_0.SqlDatabase
 
 class FakeSqlService(
   val databaseName: String,

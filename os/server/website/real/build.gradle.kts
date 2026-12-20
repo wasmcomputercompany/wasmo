@@ -12,6 +12,7 @@ kotlin {
   sourceSets {
     val jvmMain by getting {
       dependencies {
+        implementation(libs.brevity)
         implementation(libs.kotlinx.html)
         implementation(libs.kotlinx.serialization.json)
         implementation(libs.okhttp)

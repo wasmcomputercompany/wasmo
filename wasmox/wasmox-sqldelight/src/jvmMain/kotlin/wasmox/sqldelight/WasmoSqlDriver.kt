@@ -11,7 +11,6 @@ import app.cash.sqldelight.driver.r2dbc.R2dbcPreparedStatement
 import dev.wasmo.brevity.Stream
 import dev.wasmo.brevity.receiveOrNull
 import okio.ByteString.Companion.toByteString
-import wasmo.sql.SqlDatabase
 import wasmo.sql.bool
 import wasmo.sql.bytes
 import wasmo.sql.f64
@@ -19,6 +18,7 @@ import wasmo.sql.get
 import wasmo.sql.s64
 import wasmo.sql.sql
 import wasmo.sql.string
+import wit.wasmo.sql.v0_1_0.SqlDatabase
 import wit.wasmo.sql.v0_1_0.SqlRow
 import wit.wasmo.sql.v0_1_0.SqlValue
 
