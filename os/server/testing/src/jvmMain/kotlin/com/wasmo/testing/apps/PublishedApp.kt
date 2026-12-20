@@ -6,7 +6,7 @@ import com.wasmo.packaging.AppManifest
 import com.wasmo.testing.buildZip
 import okhttp3.HttpUrl
 import okio.ByteString
-import wasmo.app.WasmoApp
+import wasmo.app.WasmoAppFactory
 import wasmo.http.FakeHttpService
 import wasmo.http.HttpResponse
 import wasmo.http.httpUrl
@@ -19,7 +19,7 @@ data class PublishedApp(
   val slug: AppSlug,
   val appManifest: AppManifest,
   val resources: Map<String, ByteString>,
-  val factory: WasmoApp.Factory,
+  val factory: WasmoAppFactory,
 ) {
   val wasm: ByteString?
     get() = resources["app.wasm"]

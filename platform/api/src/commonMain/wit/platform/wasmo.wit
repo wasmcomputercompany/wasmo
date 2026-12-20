@@ -41,7 +41,7 @@ world wasmo {
   import wasmo:transfers/transfer-service@0.1.0;
 
   /// Invoked after an app is first installed, and after each version update.
-  export after-install: func(
+  export after-install: async func(
     /// will be 0 if this is the first install of the app.
     old-version: s64,
     new-version: s64,

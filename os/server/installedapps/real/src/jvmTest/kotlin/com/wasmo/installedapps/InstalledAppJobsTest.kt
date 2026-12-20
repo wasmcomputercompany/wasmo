@@ -26,7 +26,7 @@ class InstalledAppJobsTest {
       publishedApp = app,
     )
     val recipesApp = installedApp.load() as RecipesApp
-    val jobQueue = recipesApp.platform.jobQueueFactory.get("shopping-list")
+    val jobQueue = recipesApp.host.jobQueueFactory.get("shopping-list")
     jobQueue.enqueue(Job("flour".encodeUtf8()), null)
 
     assertThat(tester.eventListener.receive<HandleJobEvent>())

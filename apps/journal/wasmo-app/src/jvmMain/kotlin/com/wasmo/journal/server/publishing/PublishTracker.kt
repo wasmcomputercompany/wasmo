@@ -3,11 +3,11 @@ package com.wasmo.journal.server.publishing
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import com.wasmo.journal.api.PublishState
 import com.wasmo.journal.db.JournalDb
-import kotlin.time.Clock
 import kotlin.time.Instant
+import wit.wasi.clocks.v0_3_0.SystemClock
 
 class PublishTracker(
-  val clock: Clock,
+  val clock: SystemClock,
   val journalDb: JournalDb,
 ) {
   /** Insert the single row in the `PublishState` table. */

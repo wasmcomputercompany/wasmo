@@ -19,7 +19,7 @@ class JournalAppTester : CoroutineTestInterceptor {
   val sitePublisher: SitePublisher
     get() = app.jobHandlerFactory.sitePublisher
   val clock: FakeClock
-    get() = platform.clock
+    get() = platform.systemClock
 
   override suspend fun intercept(testFunction: CoroutineTestFunction) {
     FakeSqlDatabaseFactory(

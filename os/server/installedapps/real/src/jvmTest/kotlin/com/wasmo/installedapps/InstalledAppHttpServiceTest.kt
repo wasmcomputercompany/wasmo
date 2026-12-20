@@ -110,7 +110,7 @@ class InstalledAppHttpServiceTest {
     val installedApp = computer.installApp(app)
 
     val recipesApp = installedApp.load() as RecipesApp
-    recipesApp.platform.objectStore.put(
+    recipesApp.host.objectStore.put(
       PutObjectRequest(
         key = "www/resource1.txt",
         value = "This is an object in www".encodeUtf8(),
@@ -142,7 +142,7 @@ class InstalledAppHttpServiceTest {
     val installedApp = computer.installApp(app)
 
     val recipesApp = installedApp.load() as RecipesApp
-    recipesApp.platform.objectStore.put(
+    recipesApp.host.objectStore.put(
       PutObjectRequest(
         key = "www-public/resource1.txt",
         value = "This is an object in www-public".encodeUtf8(),
@@ -178,14 +178,14 @@ class InstalledAppHttpServiceTest {
     val installedApp = computer.installApp(app)
 
     val recipesApp = installedApp.load() as RecipesApp
-    recipesApp.platform.objectStore.put(
+    recipesApp.host.objectStore.put(
       PutObjectRequest(
         key = "www-public/resource1.txt",
         value = "This is an object in www-public".encodeUtf8(),
         contentType = "text/sample",
       ),
     )
-    recipesApp.platform.objectStore.put(
+    recipesApp.host.objectStore.put(
       PutObjectRequest(
         key = "www/resource1.txt",
         value = "This is an object in www".encodeUtf8(),
@@ -216,7 +216,7 @@ class InstalledAppHttpServiceTest {
     val installedApp = computer.installApp(app)
 
     val recipesApp = installedApp.load() as RecipesApp
-    recipesApp.platform.objectStore.put(
+    recipesApp.host.objectStore.put(
       PutObjectRequest(
         key = "www/resource1.txt",
         value = "This is an object in www".encodeUtf8(),

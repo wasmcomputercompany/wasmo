@@ -11,9 +11,8 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.serialization.encodeToString
 import okio.FileSystem
-import wasmo.app.Platform
-import wasmo.app.WasmoApp
 import wasmo.http.FakeHttpService
+import wit.wasmo.platform.v0_1_0.Wasmo
 
 /**
  * A fake server that serves `wasmo-manifest.json` and `.wasm` files.
@@ -57,11 +56,11 @@ class FakeAppPublisher(
   }
 
   override suspend fun load(
-    platform: Platform,
+    host: Wasmo.Host,
     appSlug: AppSlug,
-  ): WasmoApp? {
+  ): Wasmo.Guest? {
     val publishedApp = publishedApps.firstOrNull { it.slug == appSlug }
       ?: return null
-    return publishedApp.factory.create(platform)
+    return publishedApp.factory.create(host)
   }
 }

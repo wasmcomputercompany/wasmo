@@ -1,5 +1,12 @@
 package com.wasmo.installedapps
 
+import com.wasmo.identifiers.ForInstalledApp
+import com.wasmo.identifiers.InstalledAppScope
+import com.wasmo.wasi.cli.WasiCliService
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.CoroutineScope
+import okio.sink
 import wit.wasi.cli.v0_3_0.Environment
 import wit.wasi.cli.v0_3_0.Stderr
 import wit.wasi.cli.v0_3_0.Stdin
@@ -25,14 +32,27 @@ import wit.wasmo.transfers.v0_1_0.TransferService
 import wit.wasmo.transfers.v0_1_0.Types as TransferServiceTypes
 import wit.wasmo.uuid.v0_1_0.Types as UuidTypes
 
+@Inject
+@SingleIn(InstalledAppScope::class)
 class RealWasmoHost(
-  override val stderr: Stderr,
-  override val stdout: Stdout,
-  override val stdin: Stdin,
+  @ForInstalledApp private val scope: CoroutineScope,
+  private val wasiService: WasiCliService,
   override val environment: Environment,
   override val systemClock: SystemClock,
   override val monotonicClock: MonotonicClock,
+  @ForInstalledApp override val httpService: HttpService,
+  @ForInstalledApp override val objectStore: ObjectStore,
+  @ForInstalledApp override val transferService: TransferService,
+  @ForInstalledApp override val sqlDatabaseFactory: SqlDatabaseFactory,
+  @ForInstalledApp override val jobQueueFactory: JobQueueFactory,
 ) : Wasmo.Host {
+  override val stderr: Stderr
+    get() = wasiService.stderr(scope, System.err.sink())
+  override val stdout: Stdout
+    get() = wasiService.stdout(scope, System.out.sink())
+  override val stdin: Stdin
+    get() = wasiService.stdin(scope)
+
   override val insecureSeed: InsecureSeed
     get() = TODO("Not yet implemented")
   override val insecure: Insecure
@@ -40,16 +60,6 @@ class RealWasmoHost(
   override val random: Random
     get() = TODO("Not yet implemented")
 
-  override val httpService: HttpService
-    get() = TODO("Not yet implemented")
-  override val objectStore: ObjectStore
-    get() = TODO("Not yet implemented")
-  override val jobQueueFactory: JobQueueFactory
-    get() = TODO("Not yet implemented")
-  override val sqlDatabaseFactory: SqlDatabaseFactory
-    get() = TODO("Not yet implemented")
-  override val transferService: TransferService
-    get() = TODO("Not yet implemented")
   override val cliTypes = object : CliTypes {}
   override val contentTypeTypes = object : ContentTypeTypes {}
   override val httpTypes = object : HttpTypes {}

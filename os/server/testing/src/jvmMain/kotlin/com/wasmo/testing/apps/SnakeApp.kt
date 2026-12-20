@@ -11,16 +11,20 @@ import com.wasmo.testing.events.AfterInstallEvent
 import com.wasmo.testing.jobs.FakeJobHandler
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import wasmo.app.Platform
-import wasmo.app.WasmoApp
+import wasmo.app.WasmoAppFactory
+import wit.wasmo.http.v0_1_0.HttpService
 import wit.wasmo.jobs.v0_1_0.JobHandlerFactory
+import wit.wasmo.platform.v0_1_0.Wasmo
 
 class SnakeApp(
   val eventListener: EventListener,
-  val platform: Platform,
-) : WasmoApp() {
+  val host: Wasmo.Host,
+) : Wasmo.Guest {
   override val jobHandlerFactory: JobHandlerFactory
     get() = FakeJobHandler.Factory(Slug, eventListener)
+
+  override val httpService: HttpService
+    get() = NullHttpService
 
   override suspend fun afterInstall(oldVersion: Long, newVersion: Long) {
     eventListener.onEvent(
@@ -36,7 +40,7 @@ class SnakeApp(
   @SingleIn(OsScope::class)
   class Factory(
     val eventListener: EventListener,
-  ) : WasmoApp.Factory {
+  ) : WasmoAppFactory {
     val appManifest = AppManifest(
       version = 3L,
       target = TargetSdk1,
@@ -52,9 +56,9 @@ class SnakeApp(
       factory = this,
     )
 
-    override suspend fun create(platform: Platform) = SnakeApp(
+    override suspend fun create(host: Wasmo.Host) = SnakeApp(
       eventListener = eventListener,
-      platform = platform,
+      host = host,
     )
   }
 

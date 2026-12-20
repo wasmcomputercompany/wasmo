@@ -5,13 +5,13 @@ import app.cash.sqldelight.async.coroutines.awaitAsOne
 import com.wasmo.journal.api.Visibility
 import com.wasmo.journal.db.Entry
 import com.wasmo.journal.db.JournalDb
-import kotlin.time.Clock
 import okio.Buffer
+import wit.wasi.clocks.v0_3_0.SystemClock
 import wit.wasmo.jobs.v0_1_0.Job
 import wit.wasmo.jobs.v0_1_0.JobHandler
 
 class SitePublisher(
-  private val clock: Clock,
+  private val clock: SystemClock,
   private val siteStore: SiteStore,
   private val journalDb: JournalDb,
   private val siteRenderer: SiteRenderer,
