@@ -1,10 +1,10 @@
 package com.wasmo.db.accounts.invite
 
-import com.wasmo.db.bindAccountId
-import com.wasmo.db.bindInviteId
 import com.wasmo.db.getAccountId
 import com.wasmo.db.getAccountIdOrNull
 import com.wasmo.db.getInviteId
+import com.wasmo.db.sqlAccountId
+import com.wasmo.db.sqlInviteId
 import com.wasmo.identifiers.AccountId
 import com.wasmo.identifiers.InviteId
 import kotlin.time.Instant
@@ -12,6 +12,10 @@ import wasmo.sql.SqlConnection
 import wasmo.sql.getInstant
 import wasmo.sql.getS64
 import wasmo.sql.getString
+import wasmo.sql.sqlInstant
+import wasmo.sql.sqlS32
+import wasmo.sql.sqlS64
+import wasmo.sql.sqlString
 import wasmox.sql.singleOrNull
 
 context(connection: SqlConnection)
@@ -33,10 +37,11 @@ suspend fun findInvitesByClaimedBy(
     WHERE claimed_by ${if (claimedBy == null) "IS" else "="} $1
     LIMIT $2
     """,
-  ) {
-    bindAccountId(0, claimedBy)
-    bindS64(1, limit)
-  }
+    listOf(
+      sqlAccountId(0, claimedBy),
+      sqlS64(1, limit),
+    ),
+  )
   return rowIterator.singleOrNull {
     DbInvite(
       id = getInviteId(0),
@@ -65,9 +70,10 @@ suspend fun findInvitesByCode(code: String): DbInvite? {
     FROM Invite
     WHERE code = $1
     """,
-  ) {
-    bindString(0, code)
-  }
+    listOf(
+      sqlString(0, code),
+    ),
+  )
 
   return rowIterator.singleOrNull {
     DbInvite(
@@ -88,7 +94,7 @@ suspend fun insertInvite(
   createdBy: AccountId,
   version: Int,
   code: String,
-): Long {
+): ULong {
   return connection.execute(
     """
     INSERT INTO Invite(
@@ -104,12 +110,13 @@ suspend fun insertInvite(
       $4
     )
     """,
-  ) {
-    bindInstant(0, createdAt)
-    bindAccountId(1, createdBy)
-    bindS32(2, version)
-    bindString(3, code)
-  }
+    listOf(
+      sqlInstant(0, createdAt),
+      sqlAccountId(1, createdBy),
+      sqlS32(2, version),
+      sqlString(3, code),
+    ),
+  )
 }
 
 context(connection: SqlConnection)
@@ -119,7 +126,7 @@ suspend fun claimInvite(
   claimedBy: AccountId?,
   expectedVersion: Long,
   id: InviteId,
-): Long {
+): ULong {
   return connection.execute(
     """
     UPDATE Invite
@@ -131,11 +138,12 @@ suspend fun claimInvite(
       version = $4 AND
       id = $5
     """,
-  ) {
-    bindS64(0, newVersion)
-    bindInstant(1, claimedAt)
-    bindAccountId(2, claimedBy)
-    bindS64(3, expectedVersion)
-    bindInviteId(4, id)
-  }
+    listOf(
+      sqlS64(0, newVersion),
+      sqlInstant(1, claimedAt),
+      sqlAccountId(2, claimedBy),
+      sqlS64(3, expectedVersion),
+      sqlInviteId(4, id),
+    ),
+  )
 }

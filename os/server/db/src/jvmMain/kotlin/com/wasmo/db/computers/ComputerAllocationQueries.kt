@@ -1,11 +1,11 @@
 package com.wasmo.db.computers
 
-import com.wasmo.db.bindComputerId
-import com.wasmo.db.bindStripeCustomerId
-import com.wasmo.db.bindSubscriptionPeriodId
 import com.wasmo.db.getComputerId
 import com.wasmo.db.getStripeCustomerId
 import com.wasmo.db.getSubscriptionPeriodId
+import com.wasmo.db.sqlComputerId
+import com.wasmo.db.sqlStripeCustomerId
+import com.wasmo.db.sqlSubscriptionPeriodId
 import com.wasmo.identifiers.ComputerId
 import com.wasmo.identifiers.StripeCustomerId
 import com.wasmo.identifiers.SubscriptionPeriodId
@@ -14,6 +14,10 @@ import wasmo.sql.SqlConnection
 import wasmo.sql.getInstant
 import wasmo.sql.getS32
 import wasmo.sql.getString
+import wasmo.sql.sqlInstant
+import wasmo.sql.sqlS32
+import wasmo.sql.sqlS64
+import wasmo.sql.sqlString
 import wasmox.sql.singleOrNull
 
 context(connection: SqlConnection)
@@ -37,10 +41,11 @@ suspend fun findSubscriptionPeriodByStripeSubscriptionId(
     ORDER BY active_start DESC
     LIMIT $2
     """,
-  ) {
-    bindString(0, stripe_subscription_id)
-    bindS64(1, limit)
-  }
+    listOf(
+      sqlString(0, stripe_subscription_id),
+      sqlS64(1, limit),
+    ),
+  )
 
   return rowIterator.singleOrNull {
     DbSubscriptionPeriod(
@@ -65,7 +70,7 @@ suspend fun insertSubscriptionPeriod(
   computer_id: ComputerId,
   active_start: Instant,
   active_end: Instant,
-): Long {
+): ULong {
   return connection.execute(
     """
     INSERT INTO SubscriptionPeriod(
@@ -87,15 +92,16 @@ suspend fun insertSubscriptionPeriod(
       $7
     )
     """,
-  ) {
-    bindInstant(0, created_at)
-    bindS32(1, version)
-    bindStripeCustomerId(2, stripe_customer_id)
-    bindString(3, stripe_subscription_id)
-    bindComputerId(4, computer_id)
-    bindInstant(5, active_start)
-    bindInstant(6, active_end)
-  }
+    listOf(
+      sqlInstant(0, created_at),
+      sqlS32(1, version),
+      sqlStripeCustomerId(2, stripe_customer_id),
+      sqlString(3, stripe_subscription_id),
+      sqlComputerId(4, computer_id),
+      sqlInstant(5, active_start),
+      sqlInstant(6, active_end),
+    ),
+  )
 }
 
 context(connection: SqlConnection)
@@ -104,7 +110,7 @@ suspend fun truncateSubscriptionPeriod(
   active_end: Instant,
   expected_version: Int,
   id: SubscriptionPeriodId,
-): Long {
+): ULong {
   return connection.execute(
     """
     UPDATE SubscriptionPeriod
@@ -115,10 +121,11 @@ suspend fun truncateSubscriptionPeriod(
       version = $3 AND
       id = $4
     """,
-  ) {
-    bindS32(0, new_version)
-    bindInstant(1, active_end)
-    bindS32(2, expected_version)
-    bindSubscriptionPeriodId(3, id)
-  }
+    listOf(
+      sqlS32(0, new_version),
+      sqlInstant(1, active_end),
+      sqlS32(2, expected_version),
+      sqlSubscriptionPeriodId(3, id),
+    ),
+  )
 }

@@ -11,6 +11,7 @@ import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
 import wasmo.sql.SqlDatabase
 import wasmo.sql.getString
+import wasmo.sql.sqlString
 
 class InstalledAppSqlServiceTest {
   @InterceptTest
@@ -105,10 +106,10 @@ class InstalledAppSqlServiceTest {
           |  $2
           |)
           """.trimMargin(),
-        bindParameters = {
-          bindString(0, key)
-          bindString(1, value)
-        },
+        listOf(
+          sqlString(0, key),
+          sqlString(1, value),
+        ),
       )
     }
   }
@@ -119,9 +120,9 @@ class InstalledAppSqlServiceTest {
         sql = """
           |SELECT value FROM KeyValue WHERE key = $1
           """.trimMargin(),
-        bindParameters = {
-          bindString(0, key)
-        },
+        listOf(
+          sqlString(0, key),
+        ),
       ).use { rowIterator ->
         rowIterator.receiveOrNull()?.getString(0)
       }

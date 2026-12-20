@@ -1,10 +1,10 @@
 package com.wasmo.db.usernames
 
 import com.wasmo.api.AccountSignInConfig
-import com.wasmo.db.bindAccountId
-import com.wasmo.db.bindUsername
 import com.wasmo.db.getAccountId
 import com.wasmo.db.getUsernameId
+import com.wasmo.db.sqlAccountId
+import com.wasmo.db.sqlUsername
 import com.wasmo.identifiers.AccountId
 import com.wasmo.identifiers.UsernameSlug
 import kotlin.time.Instant
@@ -14,6 +14,9 @@ import wasmo.sql.SqlException
 import wasmo.sql.getBool
 import wasmo.sql.getInstant
 import wasmo.sql.getString
+import wasmo.sql.sqlInstant
+import wasmo.sql.sqlS64
+import wasmo.sql.sqlString
 import wasmox.sql.SqlTransaction
 import wasmox.sql.list
 import wasmox.sql.singleOrNull
@@ -24,7 +27,7 @@ suspend fun insertUsername(
   createdAt: Instant,
   accountId: AccountId,
   usernameSlug: UsernameSlug,
-): Long {
+): ULong {
   return connection.execute(
     """
     INSERT INTO Username(
@@ -40,12 +43,13 @@ suspend fun insertUsername(
       $4
     )
     """,
-  ) {
-    bindInstant(0, createdAt)
-    bindAccountId(1, accountId)
-    bindString(2, usernameSlug.value)
-    bindString(3, usernameSlug.normalizedValue)
-  }
+    listOf(
+      sqlInstant(0, createdAt),
+      sqlAccountId(1, accountId),
+      sqlString(2, usernameSlug.value),
+      sqlString(3, usernameSlug.normalizedValue),
+    ),
+  )
 }
 
 /**
@@ -61,17 +65,17 @@ suspend fun replaceUsername(
   accountId: AccountId,
   replacedUsername: UsernameSlug,
   replacementUsername: UsernameSlug,
-): Long {
+): ULong {
   val rowsAffectedByDelete = deleteUsername(
     deletedAt = replacedAt,
     accountId = accountId,
     username = replacedUsername,
   )
-  if (rowsAffectedByDelete == 0L) {
+  if (rowsAffectedByDelete == 0UL) {
     throw SqlException(
       SqlError(
-        "Failed to delete username $replacedUsername for accountId $accountId"
-      )
+        "Failed to delete username $replacedUsername for accountId $accountId",
+      ),
     )
   }
   val rowsAffectedByInsert = insertUsername(
@@ -92,18 +96,18 @@ private suspend fun deleteUsername(
   deletedAt: Instant,
   accountId: AccountId,
   username: UsernameSlug,
-): Long =
-  connection.execute(
-    """
-      UPDATE Username
-      SET deleted_at = $1
-      WHERE account_id = $2 AND username = $3 AND deleted_at IS NULL
-    """.trimIndent()
-  ) {
-    bindInstant(0, deletedAt)
-    bindAccountId(1, accountId)
-    bindString(2, username.value)
-  }
+): ULong = connection.execute(
+  """
+  UPDATE Username
+  SET deleted_at = $1
+  WHERE account_id = $2 AND username = $3 AND deleted_at IS NULL
+  """.trimIndent(),
+  listOf(
+    sqlInstant(0, deletedAt),
+    sqlAccountId(1, accountId),
+    sqlString(2, username.value),
+  ),
+)
 
 context(connection: SqlConnection)
 suspend fun findUsernameOrNull(
@@ -123,10 +127,11 @@ suspend fun findUsernameOrNull(
     ORDER BY created_at ASC
     LIMIT $2
     """,
-  ) {
-    bindAccountId(0, accountId)
-    bindS64(1, 1)
-  }
+    listOf(
+      sqlAccountId(0, accountId),
+      sqlS64(1, 1),
+    ),
+  )
   return rowIterator.singleOrNull {
     getUsername()
   }
@@ -155,9 +160,10 @@ suspend fun selectLinkedUsernameOrNullAllowDeleted(
     WHERE username = $1
     LIMIT 1
     """,
-  ) {
-    bindUsername(0, username)
-  }
+    listOf(
+      sqlUsername(0, username),
+    ),
+  )
   return rowIterator.singleOrNull {
     getUsername()
   }
@@ -173,10 +179,11 @@ suspend fun findAccountId(
       FROM Username
       WHERE username = $1
       LIMIT 1
-    """.trimIndent()
-  ) {
-    bindUsername(0, username)
-  }
+    """.trimIndent(),
+    listOf(
+      sqlUsername(0, username),
+    ),
+  )
   return rowIterator.singleOrNull {
     getAccountId(0)
   }
@@ -203,9 +210,10 @@ suspend fun findUsernamesThatCanSignIn(
     ORDER BY username ASC
     LIMIT $1
     """,
-  ) {
-    bindS64(0, limit)
-  }
+    listOf(
+      sqlS64(0, limit),
+    )
+  )
   return rowIterator.list {
     getUsernameAndSignInConfig()
   }.associate({ it })
@@ -220,7 +228,7 @@ private fun SqlRow.getUsername(): DbUsername =
     createdAt = getInstant(1)!!,
     accountId = getAccountId(2),
     username = UsernameSlug(getString(3)!!),
-    deletedAt = getInstant(5)
+    deletedAt = getInstant(5),
   ).also {
     val normalizedValue = getString(4)
     check(normalizedValue == it.username.normalizedValue) {

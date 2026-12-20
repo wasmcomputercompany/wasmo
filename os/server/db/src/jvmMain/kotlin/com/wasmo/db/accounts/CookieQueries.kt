@@ -1,13 +1,15 @@
 package com.wasmo.db.accounts
 
-import com.wasmo.db.bindAccountId
 import com.wasmo.db.getAccountId
 import com.wasmo.db.getCookieId
+import com.wasmo.db.sqlAccountId
 import com.wasmo.identifiers.AccountId
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
 import wasmo.sql.getInstant
 import wasmo.sql.getString
+import wasmo.sql.sqlInstant
+import wasmo.sql.sqlString
 import wasmox.sql.singleOrNull
 
 context(connection: SqlConnection)
@@ -24,9 +26,10 @@ suspend fun findCookieByToken(token: String): DbCookie? {
     FROM Cookie
     WHERE token = $1
     """,
-  ) {
-    bindString(0, token)
-  }
+    listOf(
+      sqlString(0, token),
+    ),
+  )
 
   return rowIterator.singleOrNull {
     DbCookie(
@@ -47,7 +50,7 @@ suspend fun insertCookie(
   token: String,
   created_by_user_agent: String?,
   created_by_ip: String?,
-): Long {
+): ULong {
   return connection.execute(
     """
     INSERT INTO Cookie(
@@ -65,28 +68,30 @@ suspend fun insertCookie(
       $5
     )
     """,
-  ) {
-    bindInstant(0, created_at)
-    bindAccountId(1, account_id)
-    bindString(2, token)
-    bindString(3, created_by_user_agent)
-    bindString(4, created_by_ip)
-  }
+    listOf(
+      sqlInstant(0, created_at),
+      sqlAccountId(1, account_id),
+      sqlString(2, token),
+      sqlString(3, created_by_user_agent),
+      sqlString(4, created_by_ip),
+    ),
+  )
 }
 
 context(connection: SqlConnection)
 suspend fun updateAccountIdByAccountId(
   targetAccountId: AccountId,
   sourceAccountId: AccountId,
-): Long {
+): ULong {
   return connection.execute(
     """
     UPDATE Cookie
     SET account_id = $1
     WHERE account_id = $2
     """,
-  ) {
-    bindAccountId(0, targetAccountId)
-    bindAccountId(1, sourceAccountId)
-  }
+    listOf(
+      sqlAccountId(0, targetAccountId),
+      sqlAccountId(1, sourceAccountId),
+    ),
+  )
 }

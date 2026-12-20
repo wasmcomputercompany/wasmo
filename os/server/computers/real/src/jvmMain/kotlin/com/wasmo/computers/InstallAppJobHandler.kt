@@ -80,7 +80,7 @@ class InstallAppJobHandler(
           expectedVersion = installedApp.version,
           id = installedApp.id,
         )
-        require(rowCount == 1L)
+        require(rowCount == 1UL)
       }
     } else {
       // TODO: Retry later?

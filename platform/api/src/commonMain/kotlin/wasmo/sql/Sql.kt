@@ -32,13 +32,13 @@ interface SqlConnection : Closeable {
   /** Return the number of rows in an UPDATE, INSERT, or DELETE clause. */
   suspend fun execute(
     @Language("SQL") sql: String,
-    bindParameters: (SqlBinder.() -> Unit)? = null,
-  ): Long
+    parameters: List<SqlValue?> = listOf(),
+  ): ULong
 
   /** Return the rows in a SELECT clause. */
   suspend fun executeQuery(
     @Language("SQL") sql: String,
-    bindParameters: (SqlBinder.() -> Unit)? = null,
+    parameters: List<SqlValue?> = listOf(),
   ): Stream.Receiver<SqlRow>
 }
 
@@ -101,18 +101,16 @@ fun SqlRow.getJson(index: Int): JsonLiteral? {
   return JsonLiteral(value.value)
 }
 
-interface SqlBinder {
-  fun bindBool(index: Int, value: Boolean?)
-  fun bindS32(index: Int, value: Int?)
-  fun bindS64(index: Int, value: Long?)
-  fun bindF32(index: Int, value: Float?)
-  fun bindF64(index: Int, value: Double?)
-  fun bindInstant(index: Int, value: Instant?)
-  fun bindString(index: Int, value: String?)
-  fun bindBytes(index: Int, value: ByteString?)
-  fun bindUuid(index: Int, value: Uuid?)
-  fun bindJson(index: Int, value: JsonLiteral?)
-}
+fun sqlBool(index: Int, value: Boolean?): SqlValue? = value?.let { SqlValue.Bool(it) }
+fun sqlS32(index: Int, value: Int?): SqlValue? = value?.let { SqlValue.S32(it) }
+fun sqlS64(index: Int, value: Long?): SqlValue? = value?.let { SqlValue.S64(it) }
+fun sqlF32(index: Int, value: Float?): SqlValue? = value?.let { SqlValue.F32(it) }
+fun sqlF64(index: Int, value: Double?): SqlValue? = value?.let { SqlValue.F64(it) }
+fun sqlInstant(index: Int, value: Instant?): SqlValue? = value?.let { SqlValue.Instant(it) }
+fun sqlString(index: Int, value: String?): SqlValue? = value?.let { SqlValue.String(it) }
+fun sqlBytes(index: Int, value: ByteString?): SqlValue? = value?.let { SqlValue.Bytes(it) }
+fun sqlUuid(index: Int, value: Uuid?): SqlValue? = value?.let { SqlValue.Uuid(it) }
+fun sqlJson(index: Int, value: JsonLiteral?): SqlValue? = value?.let { SqlValue.Json(it) }
 
 /** We use `@Language` to get syntax highlighting for SQL in IntelliJ. */
 internal expect annotation class Language(

@@ -11,14 +11,19 @@ import app.cash.sqldelight.driver.r2dbc.R2dbcPreparedStatement
 import dev.wasmo.brevity.Stream
 import dev.wasmo.brevity.receiveOrNull
 import okio.ByteString.Companion.toByteString
-import wasmo.sql.SqlBinder
 import wasmo.sql.SqlDatabase
 import wasmo.sql.getBool
 import wasmo.sql.getBytes
 import wasmo.sql.getF64
 import wasmo.sql.getS64
 import wasmo.sql.getString
+import wasmo.sql.sqlBool
+import wasmo.sql.sqlBytes
+import wasmo.sql.sqlF64
+import wasmo.sql.sqlS64
+import wasmo.sql.sqlString
 import wit.wasmo.sql.v0_1_0.SqlRow
+import wit.wasmo.sql.v0_1_0.SqlValue
 
 fun SqlDatabase.driver(): SqlDriver = WasmoSqlDriver(this)
 
@@ -41,10 +46,9 @@ private class WasmoSqlDriver(
       database.newConnection().use { connection ->
         connection.executeQuery(
           sql = sql,
-          bindParameters = {
-            if (binders != null) {
-              WasmoPreparedStatement(this).binders()
-            }
+          parameters = when {
+            binders != null -> buildList { WasmoPreparedStatement(this).binders() }
+            else -> listOf()
           },
         ).use { rowIterator ->
           mapper(WasmoSqlCursor(rowIterator)).await()
@@ -63,12 +67,11 @@ private class WasmoSqlDriver(
       database.newConnection().use { connection ->
         connection.execute(
           sql = sql,
-          bindParameters = {
-            if (binders != null) {
-              WasmoPreparedStatement(this).binders()
-            }
+          parameters = when {
+            binders != null -> buildList { WasmoPreparedStatement(this).binders() }
+            else -> listOf()
           },
-        )
+        ).toLong()
       }
     }
   }
@@ -109,26 +112,37 @@ private class WasmoSqlDriver(
 }
 
 private class WasmoPreparedStatement(
-  private val sqlBinder: SqlBinder,
+  private val parameters: MutableList<SqlValue?>,
 ) : SqlPreparedStatement, R2dbcPreparedStatement {
   override fun bindBoolean(index: Int, boolean: Boolean?) {
-    sqlBinder.bindBool(index, boolean)
+    parameters.requireSize(index + 1)
+    parameters[index] = sqlBool(index, boolean)
   }
 
   override fun bindBytes(index: Int, bytes: ByteArray?) {
-    sqlBinder.bindBytes(index, bytes?.toByteString())
+    parameters.requireSize(index + 1)
+    parameters[index] = sqlBytes(index, bytes?.toByteString())
   }
 
   override fun bindDouble(index: Int, double: Double?) {
-    sqlBinder.bindF64(index, double)
+    parameters.requireSize(index + 1)
+    parameters[index] = sqlF64(index, double)
   }
 
   override fun bindLong(index: Int, long: Long?) {
-    sqlBinder.bindS64(index, long)
+    parameters.requireSize(index + 1)
+    parameters[index] = sqlS64(index, long)
   }
 
   override fun bindString(index: Int, string: String?) {
-    sqlBinder.bindString(index, string)
+    parameters.requireSize(index + 1)
+    parameters[index] = sqlString(index, string)
+  }
+
+  private fun <T> MutableList<T?>.requireSize(size: Int) {
+    for (i in this.size until size) {
+      add(null)
+    }
   }
 }
 

@@ -1,10 +1,10 @@
 package com.wasmo.db.installedapps
 
-import com.wasmo.db.bindDatabaseSlug
-import com.wasmo.db.bindInstalledAppId
 import com.wasmo.db.getDatabaseSlug
 import com.wasmo.db.getInstalledAppDatabaseId
 import com.wasmo.db.getInstalledAppId
+import com.wasmo.db.sqlDatabaseSlug
+import com.wasmo.db.sqlInstalledAppId
 import com.wasmo.identifiers.DatabaseSlug
 import com.wasmo.identifiers.InstalledAppDatabaseId
 import com.wasmo.identifiers.InstalledAppId
@@ -12,6 +12,8 @@ import kotlin.time.Instant
 import wasmo.sql.SqlConnection
 import wasmo.sql.getInstant
 import wasmo.sql.getS64
+import wasmo.sql.sqlInstant
+import wasmo.sql.sqlS64
 import wasmox.sql.list
 import wasmox.sql.single
 import wit.wasmo.sql.v0_1_0.SqlRow
@@ -38,12 +40,13 @@ suspend fun insertInstalledAppDatabase(
       $4
     ) RETURNING id
     """,
-  ) {
-    bindInstalledAppId(0, installedAppId)
-    bindDatabaseSlug(1, slug)
-    bindInstant(2, createdAt)
-    bindS64(3, version)
-  }
+    listOf(
+      sqlInstalledAppId(0, installedAppId),
+      sqlDatabaseSlug(1, slug),
+      sqlInstant(2, createdAt),
+      sqlS64(3, version),
+    ),
+  )
   return rowIterator.single {
     getInstalledAppDatabaseId(0)
   }
@@ -67,10 +70,11 @@ suspend fun selectInstalledAppDatabaseByInstalledAppDbSlug(
       installed_app_id = $1 AND
       slug = $2
     """,
-  ) {
-    bindInstalledAppId(0, installedAppId)
-    bindDatabaseSlug(1, slug)
-  }
+    listOf(
+      sqlInstalledAppId(0, installedAppId),
+      sqlDatabaseSlug(1, slug),
+    ),
+  )
 
   return rowIterator.list {
     getInstalledAppDatabase()
