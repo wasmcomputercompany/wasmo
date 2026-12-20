@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalUuidApi::class)
-
 package com.wasmo.jobs.absurd
 
 import com.wasmo.events.EventListener
@@ -13,7 +11,6 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import io.vertx.core.VertxException
 import java.util.concurrent.RejectedExecutionException
-import kotlin.uuid.ExperimentalUuidApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import wasmo.sql.SqlConnection

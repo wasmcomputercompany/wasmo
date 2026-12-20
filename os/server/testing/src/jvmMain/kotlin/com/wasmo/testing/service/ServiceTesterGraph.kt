@@ -8,6 +8,7 @@ import com.wasmo.computers.ComputersBindings
 import com.wasmo.db.DefaultMigratorBindings
 import com.wasmo.db.Migrator
 import com.wasmo.identifiers.Deployment
+import com.wasmo.identifiers.ForInstalledApp
 import com.wasmo.identifiers.HashingPepper
 import com.wasmo.identifiers.OsScope
 import com.wasmo.installedapps.InstalledAppBindings
@@ -33,6 +34,7 @@ import com.wasmo.testing.events.TestEventListener
 import com.wasmo.usernames.UsernameBindings
 import com.wasmo.wasi.cli.WasiCliBindings
 import com.wasmo.wasi.clocks.WasiClockBindings
+import dev.wasmo.brevity.HostThread
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
 import kotlinx.coroutines.CoroutineScope
@@ -100,6 +102,7 @@ interface ServiceTesterGraph {
       @Provides postgresqlConfig: WasmoPostgresqlConfig,
       @Provides provisioningDb: ProvisioningDb,
       @Provides coroutineScope: CoroutineScope,
+      @Provides @ForInstalledApp hostThread: HostThread,
       @Provides fileSystem: FileSystem,
       @Provides @TestDirectory testDirectory: Path,
       @Provides hashingPepper: HashingPepper,

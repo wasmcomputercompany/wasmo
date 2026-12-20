@@ -18,6 +18,8 @@ import com.wasmo.identifiers.InstalledAppId
 import com.wasmo.identifiers.OsScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import kotlin.coroutines.EmptyCoroutineContext
+import kotlinx.coroutines.CoroutineScope
 import wasmo.access.Caller
 import wasmo.access.ComputerAccess
 import wasmox.sql.SqlTransaction
@@ -135,6 +137,7 @@ class RealInstalledAppStore(
       installedAppRelease = installedAppRelease,
     )
     val graph = installedAppServiceGraphFactory.create(
+      scope = CoroutineScope(EmptyCoroutineContext),
       computerSlug = computerSlug,
       installedApp = installedApp,
       appManifestLoader = appManifestLoader,

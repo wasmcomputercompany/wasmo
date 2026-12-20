@@ -11,6 +11,7 @@ kotlin {
   sourceSets {
     val commonMain by getting {
       dependencies {
+        implementation(libs.brevity)
         implementation(libs.okio)
         implementation(projects.platform.api)
       }
