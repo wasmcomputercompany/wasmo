@@ -6,9 +6,13 @@ import assertk.assertions.isEqualTo
 import com.wasmo.testing.apps.MusicApp
 import com.wasmo.testing.apps.SnakeApp
 import com.wasmo.testing.service.ServiceTester
+import dev.wasmo.brevity.receiveOrNull
 import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
 import wasmo.sql.SqlDatabase
+import wasmo.sql.get
+import wasmo.sql.sql
+import wasmo.sql.string
 
 class InstalledAppSqlServiceTest {
   @InterceptTest
@@ -103,10 +107,10 @@ class InstalledAppSqlServiceTest {
           |  $2
           |)
           """.trimMargin(),
-        bindParameters = {
-          bindString(0, key)
-          bindString(1, value)
-        },
+        listOf(
+          key.sql,
+          value.sql,
+        ),
       )
     }
   }
@@ -117,11 +121,11 @@ class InstalledAppSqlServiceTest {
         sql = """
           |SELECT value FROM KeyValue WHERE key = $1
           """.trimMargin(),
-        bindParameters = {
-          bindString(0, key)
-        },
+        listOf(
+          key.sql,
+        ),
       ).use { rowIterator ->
-        rowIterator.next()?.getString(0)
+        rowIterator.receiveOrNull()?.let { it[0]?.string }
       }
     }
   }

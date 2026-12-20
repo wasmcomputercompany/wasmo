@@ -1,17 +1,21 @@
 package com.wasmo.db.passkeys
 
-import com.wasmo.db.bindAccountId
-import com.wasmo.db.bindJson
+import com.wasmo.db.accountId
 import com.wasmo.db.decodeJson
-import com.wasmo.db.getAccountId
-import com.wasmo.db.getPasskeyId
+import com.wasmo.db.passkeyId
+import com.wasmo.db.sql
+import com.wasmo.db.sqlJson
 import com.wasmo.identifiers.AccountId
 import com.wasmo.passkeys.RegistrationRecord
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
-import wasmo.sql.SqlRow
+import wasmo.sql.get
+import wasmo.sql.instant
+import wasmo.sql.sql
+import wasmo.sql.string
 import wasmox.sql.list
 import wasmox.sql.singleOrNull
+import wit.wasmo.sql.v0_1_0.SqlRow
 
 context(connection: SqlConnection)
 suspend fun findPasskeyByPasskeyId(passkey_id: String): DbPasskey? {
@@ -29,9 +33,10 @@ suspend fun findPasskeyByPasskeyId(passkey_id: String): DbPasskey? {
     FROM Passkey
     WHERE passkey_id = $1
     """,
-  ) {
-    bindString(0, passkey_id)
-  }
+    listOf(
+      passkey_id.sql,
+    ),
+  )
 
   return rowIterator.singleOrNull {
     getPasskey()
@@ -58,21 +63,22 @@ suspend fun findPasskeyByPasskeyIdAndAccountId(
     WHERE passkey_id = $1
       AND account_id = $2
     """,
-  ) {
-    bindString(0, passkeyId)
-    bindAccountId(1, accountId)
-  }
+    listOf(
+      passkeyId.sql,
+      accountId.sql,
+    ),
+  )
 
   return rowIterator.singleOrNull {
     DbPasskey(
-      getPasskeyId(0),
-      getInstant(1)!!,
-      getAccountId(2),
-      getString(3)!!,
-      getString(4)!!,
-      getString(5),
-      getString(6),
-      decodeJson<RegistrationRecord>(7),
+      id = this[0]!!.passkeyId,
+      createdAt = this[1]!!.instant,
+      accountId = this[2]!!.accountId,
+      passkeyId = this[3]!!.string,
+      aaguid = this[4]!!.string,
+      createdByUserAgent = this[5]?.string,
+      createdByIp = this[6]?.string,
+      registrationRecord = decodeJson<RegistrationRecord>(7),
     )
   }
 }
@@ -95,9 +101,10 @@ suspend fun findPasskeysByAccountId(
     FROM Passkey
     WHERE account_id = $1
     """,
-  ) {
-    bindAccountId(0, accountId)
-  }
+    listOf(
+      accountId.sql,
+    ),
+  )
   return rowIterator.list {
     getPasskey()
   }
@@ -112,7 +119,7 @@ suspend fun insertPasskey(
   createdByUserAgent: String?,
   createdByIp: String?,
   registrationRecord: RegistrationRecord,
-): Long {
+): ULong {
   return connection.execute(
     """
     INSERT INTO Passkey(
@@ -134,24 +141,25 @@ suspend fun insertPasskey(
       $7
     )
     """,
-  ) {
-    bindInstant(0, createdAt)
-    bindAccountId(1, accountId)
-    bindString(2, passkeyId)
-    bindString(3, aaguid)
-    bindString(4, createdByUserAgent)
-    bindString(5, createdByIp)
-    bindJson<RegistrationRecord>(6, registrationRecord)
-  }
+    listOf(
+      createdAt.sql,
+      accountId.sql,
+      passkeyId.sql,
+      aaguid.sql,
+      createdByUserAgent?.sql,
+      createdByIp?.sql,
+      sqlJson<RegistrationRecord>(6, registrationRecord),
+    ),
+  )
 }
 
 private fun SqlRow.getPasskey(): DbPasskey = DbPasskey(
-  getPasskeyId(0),
-  getInstant(1)!!,
-  getAccountId(2),
-  getString(3)!!,
-  getString(4)!!,
-  getString(5),
-  getString(6),
-  decodeJson<RegistrationRecord>(7),
+  id = this[0]!!.passkeyId,
+  createdAt = this[1]!!.instant,
+  accountId = this[2]!!.accountId,
+  passkeyId = this[3]!!.string,
+  aaguid = this[4]!!.string,
+  createdByUserAgent = this[5]?.string,
+  createdByIp = this[6]?.string,
+  registrationRecord = decodeJson<RegistrationRecord>(7),
 )

@@ -4,44 +4,48 @@ import com.wasmo.api.SqlExecuteStartedEvent
 import com.wasmo.events.EventListener
 import com.wasmo.support.closetracker.CloseListener
 import com.wasmo.support.closetracker.CloseTracker
+import dev.wasmo.brevity.Stream
+import dev.wasmo.brevity.trySend
 import io.vertx.core.buffer.Buffer
 import io.vertx.core.json.Json
 import io.vertx.pgclient.PgException
 import io.vertx.sqlclient.Row as VertxRow
-import io.vertx.sqlclient.RowIterator as VertxRowIterator
 import io.vertx.sqlclient.RowSet
 import io.vertx.sqlclient.SqlClient
 import io.vertx.sqlclient.Tuple
-import io.vertx.sqlclient.data.NullValue
 import java.time.OffsetDateTime
-import java.time.ZoneOffset
+import java.time.ZoneOffset.UTC
 import java.util.UUID
-import kotlin.time.Instant
 import kotlin.time.toJavaInstant
 import kotlin.time.toKotlinInstant
-import kotlin.uuid.Uuid
 import kotlin.uuid.toJavaUuid
 import kotlin.uuid.toKotlinUuid
-import okio.ByteString
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import okio.ByteString.Companion.toByteString
-import wasmo.sql.RowIterator
-import wasmo.sql.SqlBinder
 import wasmo.sql.SqlConnection
 import wasmo.sql.SqlDatabase
 import wasmo.sql.SqlException
-import wasmo.sql.SqlRow
 import wit.wasmo.json.v0_1_0.JsonLiteral
 import wit.wasmo.sql.v0_1_0.SqlError
-import wit.wasmo.sql.v0_1_0.SqlRow as WasmoSqlRow
+import wit.wasmo.sql.v0_1_0.SqlRow
 import wit.wasmo.sql.v0_1_0.SqlValue
 
-fun PostgresqlClient.asSqlDatabase(): SqlDatabase =
+fun PostgresqlClient.asSqlDatabase(
+  coroutineScope: CoroutineScope,
+  dispatcher: CoroutineDispatcher,
+): SqlDatabase =
   RealSqlDatabase(
+    coroutineScope = coroutineScope,
+    dispatcher = dispatcher,
     client = this,
     eventListener = eventListener,
   )
 
 internal class RealSqlDatabase(
+  private val coroutineScope: CoroutineScope,
+  private val dispatcher: CoroutineDispatcher,
   private val client: PostgresqlClient,
   private val closeListener: CloseListener? = null,
   private val eventListener: EventListener,
@@ -51,6 +55,8 @@ internal class RealSqlDatabase(
   override suspend fun newConnection(): SqlConnection {
     return closeTracker.track { closeListener ->
       RealSqlConnection(
+        coroutineScope = coroutineScope,
+        dispatcher = dispatcher,
         sqlClient = client.connect(),
         closeListener = closeListener,
         vertxRowMetadataHack = client.vertxRowMetadataHack,
@@ -67,6 +73,8 @@ internal class RealSqlDatabase(
 }
 
 internal class RealSqlConnection(
+  private val coroutineScope: CoroutineScope,
+  private val dispatcher: CoroutineDispatcher,
   override val sqlClient: SqlClient,
   private val closeListener: CloseListener,
   private val vertxRowMetadataHack: VertxRowMetadataHack,
@@ -74,33 +82,44 @@ internal class RealSqlConnection(
 ) : OsSqlConnection {
   private val closeTracker = CloseTracker()
 
+
   override suspend fun execute(
     sql: String,
-    bindParameters: (SqlBinder.() -> Unit)?,
+    parameters: List<SqlValue?>,
   ) = preserveStackTrace {
-    executeInternal(sql, bindParameters).rowCount().toLong()
+    executeInternal(sql, parameters).rowCount().toULong()
   }
 
   override suspend fun executeQuery(
     sql: String,
-    bindParameters: (SqlBinder.() -> Unit)?,
-  ) = preserveStackTrace {
-    val rowSet = executeInternal(sql, bindParameters)
-    RealRowIterator(vertxRowMetadataHack, rowSet.iterator())
+    parameters: List<SqlValue?>,
+  ): Stream.Receiver<SqlRow> {
+    val rowSet = executeInternal(sql, parameters)
+
+    val [sender, receiver] = Stream<SqlRow>()
+    coroutineScope.launch(dispatcher) {
+      sender.use {
+        for (row in rowSet) {
+          val row = vertxRowToWasmoSqlRow(row!!)
+          if (!sender.trySend(row)) break
+        }
+      }
+    }
+
+    return receiver
   }
 
   private suspend fun executeInternal(
     sql: String,
-    bindParameters: (SqlBinder.() -> Unit)?,
+    parameters: List<SqlValue?>,
   ): RowSet<VertxRow?> {
     try {
       val future = when {
-        bindParameters != null -> {
+        parameters.isNotEmpty() -> {
           val preparedQuery = sqlClient.preparedQuery(sql)
-          val tupleBuilder = TupleBuilder()
-          tupleBuilder.bindParameters()
-          eventListener.onEvent(SqlExecuteStartedEvent(sql, tupleBuilder.values))
-          preparedQuery.execute(tupleBuilder.build())
+          val vertxParameters = parameters.map { it?.vertx }
+          eventListener.onEvent(SqlExecuteStartedEvent(sql, vertxParameters))
+          preparedQuery.execute(Tuple.wrap(vertxParameters))
         }
 
         else -> {
@@ -115,82 +134,7 @@ internal class RealSqlConnection(
     }
   }
 
-  override fun close() {
-    closeListener.onClose()
-    closeTracker.closeAll()
-    sqlClient.close()
-  }
-}
-
-internal class TupleBuilder : SqlBinder {
-  private val _values = mutableListOf<Any?>()
-  val values: List<Any?> = _values
-
-  private fun set(index: Int, value: Any) {
-    while (_values.size <= index) {
-      _values += null
-    }
-    _values[index] = value
-  }
-
-  override fun bindBool(index: Int, value: Boolean?) {
-    set(index, value ?: NullValue.Boolean)
-  }
-
-  override fun bindS32(index: Int, value: Int?) {
-    set(index, value ?: NullValue.Integer)
-  }
-
-  override fun bindS64(index: Int, value: Long?) {
-    set(index, value ?: NullValue.Long)
-  }
-
-  override fun bindF32(index: Int, value: Float?) {
-    set(index, value ?: NullValue.Float)
-  }
-
-  override fun bindF64(index: Int, value: Double?) {
-    set(index, value ?: NullValue.Double)
-  }
-
-  override fun bindInstant(index: Int, value: Instant?) {
-    val offsetDateTime = value?.let { OffsetDateTime.ofInstant(it.toJavaInstant(), ZoneOffset.UTC) }
-    set(index, offsetDateTime ?: NullValue.OffsetDateTime)
-  }
-
-  override fun bindString(index: Int, value: String?) {
-    set(index, value ?: NullValue.String)
-  }
-
-  override fun bindBytes(index: Int, value: ByteString?) {
-    set(index, value?.let { Buffer.buffer(it.toByteArray()) } ?: NullValue.Buffer)
-  }
-
-  override fun bindUuid(index: Int, value: Uuid?) {
-    set(index, value?.toJavaUuid() ?: NullValue.UUID)
-  }
-
-  override fun bindJson(index: Int, value: JsonLiteral?) {
-    val jsonValue = value?.let { Json.CODEC.fromString(it.value, Any::class.java) }
-      ?: NullValue.JsonObject
-    set(index, jsonValue)
-  }
-
-  fun build(): Tuple = Tuple.wrap(_values)
-}
-
-internal class RealRowIterator(
-  private val vertxRowMetadataHack: VertxRowMetadataHack,
-  private val delegate: VertxRowIterator<VertxRow?>,
-) : RowIterator {
-  override suspend fun next(): SqlRow? {
-    if (!delegate.hasNext()) return null
-    val row = delegate.next()!!
-    val wasmoRow = vertxRowToWasmoSqlRow(row)
-    return RealSqlRow(wasmoRow)
-  }
-
-  fun vertxRowToWasmoSqlRow(row: VertxRow): WasmoSqlRow {
+  private fun vertxRowToWasmoSqlRow(row: VertxRow): SqlRow {
     val columnDescriptors = vertxRowMetadataHack.getColumnDescriptors(row)
     val sqlValues = List(row.size()) { c ->
       val value = row.get(Any::class.java, c) ?: return@List null
@@ -209,46 +153,13 @@ internal class RealRowIterator(
       }
     }
 
-    return WasmoSqlRow(sqlValues)
+    return SqlRow(sqlValues)
   }
 
   override fun close() {
-  }
-}
-
-internal class RealSqlRow(
-  private val delegate: WasmoSqlRow,
-) : SqlRow {
-  override fun getBool(index: Int) =
-    (delegate.value[index] as? SqlValue.Bool)?.value
-
-  override fun getS32(index: Int) =
-    (delegate.value[index] as? SqlValue.S32)?.value
-
-  override fun getS64(index: Int) =
-    (delegate.value[index] as? SqlValue.S64)?.value
-
-  override fun getF32(index: Int) =
-    (delegate.value[index] as? SqlValue.F32)?.value
-
-  override fun getF64(index: Int) =
-    (delegate.value[index] as? SqlValue.F64)?.value
-
-  override fun getInstant(index: Int) =
-    (delegate.value[index] as? SqlValue.Instant)?.value
-
-  override fun getString(index: Int) =
-    (delegate.value[index] as? SqlValue.String)?.value
-
-  override fun getBytes(index: Int) =
-    (delegate.value[index] as? SqlValue.Bytes)?.value
-
-  override fun getUuid(index: Int) =
-    (delegate.value[index] as? SqlValue.Uuid)?.value
-
-  override fun getJson(index: Int): JsonLiteral? {
-    val value = (delegate.value[index] as? SqlValue.Json)?.value ?: return null
-    return JsonLiteral(value.value)
+    closeListener.onClose()
+    closeTracker.closeAll()
+    sqlClient.close()
   }
 }
 
@@ -272,3 +183,17 @@ private fun PgException.toSqlError() = SqlError(
   line = line,
   routine = routine,
 )
+
+private val SqlValue.vertx
+  get() = when (this) {
+    is SqlValue.Bool -> value
+    is SqlValue.Bytes -> Buffer.buffer(value.toByteArray())
+    is SqlValue.F32 -> value
+    is SqlValue.F64 -> value
+    is SqlValue.Instant -> OffsetDateTime.ofInstant(value.toJavaInstant(), UTC)
+    is SqlValue.Json -> Json.CODEC.fromString(value.value, Any::class.java)
+    is SqlValue.S32 -> value
+    is SqlValue.S64 -> value
+    is SqlValue.String -> value
+    is SqlValue.Uuid -> value.toJavaUuid()
+  }

@@ -1,9 +1,22 @@
 package com.wasmo.sql.testing
 
+import dev.wasmo.brevity.receiveOrNull
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 import okio.ByteString
 import wasmo.sql.SqlConnection
+import wasmo.sql.bool
+import wasmo.sql.bytes
+import wasmo.sql.f32
+import wasmo.sql.f64
+import wasmo.sql.get
+import wasmo.sql.instant
+import wasmo.sql.json
+import wasmo.sql.s32
+import wasmo.sql.s64
+import wasmo.sql.sql
+import wasmo.sql.string
+import wasmo.sql.uuid
 import wit.wasmo.json.v0_1_0.JsonLiteral
 
 data class AllTypes(
@@ -50,18 +63,19 @@ suspend fun SqlConnection.insertIntoAllTypes(value: AllTypes) {
       $6, $7, $8, $9, $10
     )
     """,
-  ) {
-    bindBool(0, value.valueBool)
-    bindS32(1, value.valueS32)
-    bindS64(2, value.valueS64)
-    bindF32(3, value.valueF32)
-    bindF64(4, value.valueF64)
-    bindInstant(5, value.valueInstant)
-    bindString(6, value.valueString)
-    bindBytes(7, value.valueBytes)
-    bindUuid(8, value.valueUuid)
-    bindJson(9, value.valueJson)
-  }
+    listOf(
+      value.valueBool?.sql,
+      value.valueS32?.sql,
+      value.valueS64?.sql,
+      value.valueF32?.sql,
+      value.valueF64?.sql,
+      value.valueInstant?.sql,
+      value.valueString?.sql,
+      value.valueBytes?.sql,
+      value.valueUuid?.sql,
+      value.valueJson?.sql,
+    ),
+  )
 }
 
 suspend fun SqlConnection.selectFromAllTypes(): List<AllTypes> {
@@ -73,22 +87,21 @@ suspend fun SqlConnection.selectFromAllTypes(): List<AllTypes> {
         value_instant, value_string, value_bytes, value_uuid, value_json
       FROM AllTypes
       """,
-    ) {
-    }.use { rowIterator ->
+    ).use { rowIterator ->
       while (true) {
-        val row = rowIterator.next() ?: break
+        val row = rowIterator.receiveOrNull() ?: break
         add(
           AllTypes(
-            valueBool = row.getBool(0),
-            valueS32 = row.getS32(1),
-            valueS64 = row.getS64(2),
-            valueF32 = row.getF32(3),
-            valueF64 = row.getF64(4),
-            valueInstant = row.getInstant(5),
-            valueString = row.getString(6),
-            valueBytes = row.getBytes(7),
-            valueUuid = row.getUuid(8),
-            valueJson = row.getJson(9),
+            valueBool = row[0]?.bool,
+            valueS32 = row[1]?.s32,
+            valueS64 = row[2]?.s64,
+            valueF32 = row[3]?.f32,
+            valueF64 = row[4]?.f64,
+            valueInstant = row[5]?.instant,
+            valueString = row[6]?.string,
+            valueBytes = row[7]?.bytes,
+            valueUuid = row[8]?.uuid,
+            valueJson = row[9]?.json,
           ),
         )
       }

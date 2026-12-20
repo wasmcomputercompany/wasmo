@@ -1,15 +1,11 @@
 package com.wasmo.db.computers
 
-import com.wasmo.db.bindAccountId
-import com.wasmo.db.bindComputerId
-import com.wasmo.db.bindComputerSlug
-import com.wasmo.db.bindUserId
-import com.wasmo.db.getAccountId
-import com.wasmo.db.getComputerAccessId
-import com.wasmo.db.getComputerAccessIdOrNull
-import com.wasmo.db.getComputerId
-import com.wasmo.db.getComputerSlug
-import com.wasmo.db.getUserId
+import com.wasmo.db.accountId
+import com.wasmo.db.computerAccessId
+import com.wasmo.db.computerId
+import com.wasmo.db.computerSlug
+import com.wasmo.db.sql
+import com.wasmo.db.userId
 import com.wasmo.identifiers.AccountId
 import com.wasmo.identifiers.ComputerAccessId
 import com.wasmo.identifiers.ComputerId
@@ -17,10 +13,14 @@ import com.wasmo.identifiers.ComputerSlug
 import com.wasmo.identifiers.UserId
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
-import wasmo.sql.SqlRow
+import wasmo.sql.get
+import wasmo.sql.instant
+import wasmo.sql.s64
+import wasmo.sql.sql
 import wasmox.sql.list
 import wasmox.sql.single
 import wasmox.sql.singleOrNull
+import wit.wasmo.sql.v0_1_0.SqlRow
 
 context(connection: SqlConnection)
 suspend fun insertComputer(
@@ -41,14 +41,15 @@ suspend fun insertComputer(
       $3
     ) RETURNING id
     """,
-  ) {
-    bindInstant(0, createdAt)
-    bindS64(1, version)
-    bindComputerSlug(2, slug)
-  }
+    listOf(
+      createdAt.sql,
+      version.sql,
+      slug.sql,
+    ),
+  )
 
   return rowIterator.single {
-    getComputerId(0)
+    this[0]!!.computerId
   }
 }
 
@@ -64,12 +65,13 @@ suspend fun selectMaxUserIdFromComputerAccess(
     ORDER BY user_id DESC
     LIMIT 1
     """,
-  ) {
-    bindComputerId(0, computerId)
-  }
+    listOf(
+      computerId.sql,
+    ),
+  )
 
   return rowIterator.singleOrNull {
-    getUserId(0)
+    this[0]!!.userId
   }
 }
 
@@ -98,16 +100,17 @@ suspend fun insertComputerAccess(
       $5
     ) RETURNING id
     """,
-  ) {
-    bindInstant(0, createdAt)
-    bindS32(1, version)
-    bindComputerId(2, computerId)
-    bindAccountId(3, accountId)
-    bindUserId(4, userId)
-  }
+    listOf(
+      createdAt.sql,
+      version.sql,
+      computerId.sql,
+      accountId.sql,
+      userId.sql,
+    ),
+  )
 
   return rowIterator.single {
-    getComputerAccessId(0)
+    this[0]!!.computerAccessId
   }
 }
 
@@ -130,10 +133,11 @@ suspend fun selectComputersByAccountId(
       c.slug
     LIMIT $2
     """,
-  ) {
-    bindAccountId(0, accountId)
-    bindS64(1, limit)
-  }
+    listOf(
+      accountId.sql,
+      limit.sql,
+    ),
+  )
 
   return rowIterator.list {
     getComputer()
@@ -158,10 +162,11 @@ suspend fun selectComputerByAccountIdAndSlug(
       c.slug = $2
     LIMIT 1
     """,
-  ) {
-    bindAccountId(0, accountId)
-    bindComputerSlug(1, slug)
-  }
+    listOf(
+      accountId.sql,
+      slug.sql,
+    ),
+  )
 
   return rowIterator.singleOrNull {
     getComputer()
@@ -182,9 +187,10 @@ suspend fun selectComputerById(
       id = $1
     LIMIT 1
     """,
-  ) {
-    bindComputerId(0, id)
-  }
+    listOf(
+      id.sql,
+    ),
+  )
 
   return rowIterator.single {
     getComputer()
@@ -207,22 +213,23 @@ suspend fun selectComputerAndComputerAccess(
       c.slug = $2
     LIMIT 1
     """,
-  ) {
-    bindAccountId(0, accountId)
-    bindComputerSlug(1, slug)
-  }
+    listOf(
+      accountId.sql,
+      slug.sql,
+    ),
+  )
 
   return rowIterator.singleOrNull {
     val computer = getComputer()
 
-    val computerAccess = getComputerAccessIdOrNull(4)?.let { computerAccessId ->
+    val computerAccess = this[4]?.computerAccessId?.let { computerAccessId ->
       DbComputerAccess(
         id = computerAccessId,
-        createdAt = getInstant(5)!!,
-        version = getS64(6)!!,
-        computerId = getComputerId(7),
-        accountId = getAccountId(8),
-        userId = getUserId(9),
+        createdAt = this[5]!!.instant,
+        version = this[6]!!.s64,
+        computerId = this[7]!!.computerId,
+        accountId = this[8]!!.accountId,
+        userId = this[9]!!.userId,
       )
     }
 
@@ -242,9 +249,10 @@ suspend fun selectComputer(
     WHERE c.slug = $1
     LIMIT 1
     """,
-  ) {
-    bindComputerSlug(0, slug)
-  }
+    listOf(
+      slug.sql,
+    ),
+  )
 
   return rowIterator.singleOrNull {
     getComputer()
@@ -270,8 +278,8 @@ private const val computerAccessColumns =
   """
 
 private fun SqlRow.getComputer() = DbComputer(
-  id = getComputerId(0),
-  createdAt = getInstant(1)!!,
-  version = getS64(2)!!,
-  slug = getComputerSlug(3),
+  id = this[0]!!.computerId,
+  createdAt = this[1]!!.instant,
+  version = this[2]!!.s64,
+  slug = this[3]!!.computerSlug,
 )

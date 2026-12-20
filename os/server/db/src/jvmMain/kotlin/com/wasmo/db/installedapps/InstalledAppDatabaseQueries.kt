@@ -1,19 +1,21 @@
 package com.wasmo.db.installedapps
 
-import com.wasmo.db.bindDatabaseSlug
-import com.wasmo.db.bindInstalledAppId
-import com.wasmo.db.getDatabaseSlug
-import com.wasmo.db.getInstalledAppDatabaseId
-import com.wasmo.db.getInstalledAppId
+import com.wasmo.db.databaseSlug
+import com.wasmo.db.installedAppDatabaseId
+import com.wasmo.db.installedAppId
+import com.wasmo.db.sql
 import com.wasmo.identifiers.DatabaseSlug
 import com.wasmo.identifiers.InstalledAppDatabaseId
 import com.wasmo.identifiers.InstalledAppId
 import kotlin.time.Instant
-import okio.ByteString
 import wasmo.sql.SqlConnection
-import wasmo.sql.SqlRow
+import wasmo.sql.get
+import wasmo.sql.instant
+import wasmo.sql.s64
+import wasmo.sql.sql
 import wasmox.sql.list
 import wasmox.sql.single
+import wit.wasmo.sql.v0_1_0.SqlRow
 
 context(connection: SqlConnection)
 suspend fun insertInstalledAppDatabase(
@@ -37,14 +39,15 @@ suspend fun insertInstalledAppDatabase(
       $4
     ) RETURNING id
     """,
-  ) {
-    bindInstalledAppId(0, installedAppId)
-    bindDatabaseSlug(1, slug)
-    bindInstant(2, createdAt)
-    bindS64(3, version)
-  }
+    listOf(
+      installedAppId.sql,
+      slug.sql,
+      createdAt.sql,
+      version.sql,
+    ),
+  )
   return rowIterator.single {
-    getInstalledAppDatabaseId(0)
+    this[0]!!.installedAppDatabaseId
   }
 }
 
@@ -66,10 +69,11 @@ suspend fun selectInstalledAppDatabaseByInstalledAppDbSlug(
       installed_app_id = $1 AND
       slug = $2
     """,
-  ) {
-    bindInstalledAppId(0, installedAppId)
-    bindDatabaseSlug(1, slug)
-  }
+    listOf(
+      installedAppId.sql,
+      slug.sql,
+    ),
+  )
 
   return rowIterator.list {
     getInstalledAppDatabase()
@@ -77,10 +81,10 @@ suspend fun selectInstalledAppDatabaseByInstalledAppDbSlug(
 }
 
 private fun SqlRow.getInstalledAppDatabase() = DbInstalledAppDatabase(
-  id = getInstalledAppDatabaseId(0),
-  installedAppId = getInstalledAppId(1),
-  slug = getDatabaseSlug(2),
-  createdAt = getInstant(3)!!,
-  version = getS64(4)!!,
+  id = this[0]!!.installedAppDatabaseId,
+  installedAppId = this[1]!!.installedAppId,
+  slug = this[2]!!.databaseSlug,
+  createdAt = this[3]!!.instant,
+  version = this[4]!!.s64,
 )
 

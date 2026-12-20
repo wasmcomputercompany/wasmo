@@ -1,14 +1,17 @@
 package com.wasmo.db.accounts.invite
 
-import com.wasmo.db.bindAccountId
-import com.wasmo.db.bindInviteId
-import com.wasmo.db.getAccountId
-import com.wasmo.db.getAccountIdOrNull
-import com.wasmo.db.getInviteId
+import com.wasmo.db.accountId
+import com.wasmo.db.inviteId
+import com.wasmo.db.sql
 import com.wasmo.identifiers.AccountId
 import com.wasmo.identifiers.InviteId
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
+import wasmo.sql.get
+import wasmo.sql.instant
+import wasmo.sql.s64
+import wasmo.sql.sql
+import wasmo.sql.string
 import wasmox.sql.singleOrNull
 
 context(connection: SqlConnection)
@@ -30,19 +33,20 @@ suspend fun findInvitesByClaimedBy(
     WHERE claimed_by ${if (claimedBy == null) "IS" else "="} $1
     LIMIT $2
     """,
-  ) {
-    bindAccountId(0, claimedBy)
-    bindS64(1, limit)
-  }
+    listOf(
+      claimedBy?.sql,
+      limit.sql,
+    ),
+  )
   return rowIterator.singleOrNull {
     DbInvite(
-      id = getInviteId(0),
-      createdAt = getInstant(1)!!,
-      createdBy = getAccountId(2),
-      version = getS64(3)!!,
-      code = getString(4)!!,
-      claimedAt = getInstant(5),
-      claimedBy = getAccountIdOrNull(6),
+      id = this[0]!!.inviteId,
+      createdAt = this[1]!!.instant,
+      createdBy = this[2]!!.accountId,
+      version = this[3]!!.s64,
+      code = this[4]!!.string,
+      claimedAt = this[5]?.instant,
+      claimedBy = this[6]?.accountId,
     )
   }
 }
@@ -62,19 +66,20 @@ suspend fun findInvitesByCode(code: String): DbInvite? {
     FROM Invite
     WHERE code = $1
     """,
-  ) {
-    bindString(0, code)
-  }
+    listOf(
+      code.sql,
+    ),
+  )
 
   return rowIterator.singleOrNull {
     DbInvite(
-      id = getInviteId(0),
-      createdAt = getInstant(1)!!,
-      createdBy = getAccountId(2),
-      version = getS64(3)!!,
-      code = getString(4)!!,
-      claimedAt = getInstant(5),
-      claimedBy = getAccountIdOrNull(6),
+      id = this[0]!!.inviteId,
+      createdAt = this[1]!!.instant,
+      createdBy = this[2]!!.accountId,
+      version = this[3]!!.s64,
+      code = this[4]!!.string,
+      claimedAt = this[5]?.instant,
+      claimedBy = this[6]?.accountId,
     )
   }
 }
@@ -85,7 +90,7 @@ suspend fun insertInvite(
   createdBy: AccountId,
   version: Int,
   code: String,
-): Long {
+): ULong {
   return connection.execute(
     """
     INSERT INTO Invite(
@@ -101,12 +106,13 @@ suspend fun insertInvite(
       $4
     )
     """,
-  ) {
-    bindInstant(0, createdAt)
-    bindAccountId(1, createdBy)
-    bindS32(2, version)
-    bindString(3, code)
-  }
+    listOf(
+      createdAt.sql,
+      createdBy.sql,
+      version.sql,
+      code.sql,
+    ),
+  )
 }
 
 context(connection: SqlConnection)
@@ -116,7 +122,7 @@ suspend fun claimInvite(
   claimedBy: AccountId?,
   expectedVersion: Long,
   id: InviteId,
-): Long {
+): ULong {
   return connection.execute(
     """
     UPDATE Invite
@@ -128,11 +134,12 @@ suspend fun claimInvite(
       version = $4 AND
       id = $5
     """,
-  ) {
-    bindS64(0, newVersion)
-    bindInstant(1, claimedAt)
-    bindAccountId(2, claimedBy)
-    bindS64(3, expectedVersion)
-    bindInviteId(4, id)
-  }
+    listOf(
+      newVersion.sql,
+      claimedAt?.sql,
+      claimedBy?.sql,
+      expectedVersion.sql,
+      id.sql,
+    ),
+  )
 }

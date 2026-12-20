@@ -1,14 +1,19 @@
 package com.wasmo.permits
 
-import com.wasmo.db.getPermitId
+import com.wasmo.db.permitId
 import com.wasmo.identifiers.PermitId
 import com.wasmo.identifiers.PermitType
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
-import wasmo.sql.SqlRow
+import wasmo.sql.get
+import wasmo.sql.instant
+import wasmo.sql.s64
+import wasmo.sql.sql
+import wasmo.sql.string
 import wasmox.sql.list
 import wasmox.sql.single
 import wasmox.sql.singleOrNull
+import wit.wasmo.sql.v0_1_0.SqlRow
 
 /**
  * Returns up to [RateLimit.count] permits since `(now - [RateLimit.duration])`. If this result is
@@ -38,11 +43,12 @@ suspend fun selectPrecedingPermits(
     ORDER BY
       serial_number DESC
     """,
-  ) {
-    bindString(0, type.value)
-    bindString(1, value)
-    bindInstant(2, now - rateLimit.duration)
-  }
+    listOf(
+      type.value.sql,
+      value.sql,
+      (now - rateLimit.duration).sql,
+    ),
+  )
 
   return rowIterator.list {
     getPermit()
@@ -71,11 +77,12 @@ suspend fun selectLatestPermit(
       serial_number DESC
     LIMIT $3
     """,
-  ) {
-    bindString(0, type.value)
-    bindString(1, value)
-    bindS32(2, 1)
-  }
+    listOf(
+      type.value.sql,
+      value.sql,
+      1.sql,
+    ),
+  )
 
   return rowIterator.singleOrNull {
     getPermit()
@@ -107,24 +114,25 @@ suspend fun insertPermit(
       $5
     ) RETURNING id
     """,
-  ) {
-    bindString(0, type.value)
-    bindString(1, value)
-    bindS64(2, count)
-    bindS64(3, serialNumber)
-    bindInstant(4, acquireAt)
-  }
+    listOf(
+      type.value.sql,
+      value.sql,
+      count.sql,
+      serialNumber.sql,
+      acquireAt.sql,
+    ),
+  )
 
   return rowIterator.single {
-    getPermitId(0)
+    this[0]!!.permitId
   }
 }
 
 private fun SqlRow.getPermit() = DbPermit(
-  id = getPermitId(0),
-  type = PermitType(getString(1)!!),
-  value = getString(2)!!,
-  count = getS64(3)!!,
-  serialNumber = getS64(4)!!,
-  acquireAt = getInstant(5)!!,
+  id = this[0]!!.permitId,
+  type = PermitType(this[1]!!.string),
+  value = this[2]!!.string,
+  count = this[3]!!.s64,
+  serialNumber = this[4]!!.s64,
+  acquireAt = this[5]!!.instant,
 )

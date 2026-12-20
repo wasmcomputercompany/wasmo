@@ -2,10 +2,13 @@ package com.wasmo.sql
 
 import com.wasmo.events.EventListener
 import com.wasmo.identifiers.DatabaseSlug
+import com.wasmo.identifiers.ForInstalledApp
 import com.wasmo.identifiers.InstalledAppScope
 import com.wasmo.support.closetracker.CloseTracker
+import dev.wasmo.brevity.HostThread
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.CoroutineScope
 import wasmo.sql.SqlDatabase
 import wasmo.sql.SqlService
 
@@ -15,6 +18,8 @@ import wasmo.sql.SqlService
 @Inject
 @SingleIn(InstalledAppScope::class)
 class RealSqlService(
+  @ForInstalledApp val coroutineScope: CoroutineScope,
+  @ForInstalledApp val hostThread: HostThread,
   private val sqlDatabaseProvisioner: SqlDatabaseProvisioner,
   private val vertxRowMetadataHack: VertxRowMetadataHack,
   private val eventListener: EventListener,
@@ -29,6 +34,8 @@ class RealSqlService(
         .connect(databaseAddress)
 
       RealSqlDatabase(
+        coroutineScope = coroutineScope,
+        dispatcher = hostThread.dispatcher,
         client = client,
         closeListener = closeListener,
         eventListener = eventListener,

@@ -1,17 +1,12 @@
 package com.wasmo.db.installedapps
 
-import com.wasmo.db.bindAppSlug
-import com.wasmo.db.bindComputerId
-import com.wasmo.db.bindInstalledAppId
-import com.wasmo.db.bindInstalledAppReleaseId
-import com.wasmo.db.bindWasmoFileAddress
+import com.wasmo.db.appSlug
+import com.wasmo.db.computerId
 import com.wasmo.db.decodeJson
-import com.wasmo.db.getAppSlug
-import com.wasmo.db.getComputerId
-import com.wasmo.db.getComputerIdOrNull
-import com.wasmo.db.getInstalledAppId
-import com.wasmo.db.getInstalledAppReleaseIdOrNull
-import com.wasmo.db.getWasmoFileAddress
+import com.wasmo.db.installedAppId
+import com.wasmo.db.installedAppReleaseId
+import com.wasmo.db.sql
+import com.wasmo.db.wasmoFileAddress
 import com.wasmo.identifiers.AppSlug
 import com.wasmo.identifiers.ComputerId
 import com.wasmo.identifiers.InstalledAppId
@@ -20,10 +15,15 @@ import com.wasmo.identifiers.WasmoFileAddress
 import com.wasmo.packaging.AppManifest
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
-import wasmo.sql.SqlRow
+import wasmo.sql.bool
+import wasmo.sql.get
+import wasmo.sql.instant
+import wasmo.sql.s64
+import wasmo.sql.sql
 import wasmox.sql.list
 import wasmox.sql.single
 import wasmox.sql.singleOrNull
+import wit.wasmo.sql.v0_1_0.SqlRow
 
 context(connection: SqlConnection)
 suspend fun insertInstalledApp(
@@ -53,16 +53,17 @@ suspend fun insertInstalledApp(
       $6
     ) RETURNING id
     """,
-  ) {
-    bindInstant(0, installedAt)
-    bindComputerId(1, computerId)
-    bindAppSlug(2, slug)
-    bindBool(3, active)
-    bindS64(4, version)
-    bindWasmoFileAddress(5, wasmoFileAddress)
-  }
+    listOf(
+      installedAt.sql,
+      computerId.sql,
+      slug.sql,
+      active?.sql,
+      version.sql,
+      wasmoFileAddress.sql,
+    ),
+  )
   return rowIterator.single {
-    getInstalledAppId(0)
+    this[0]!!.installedAppId
   }
 }
 
@@ -96,11 +97,12 @@ suspend fun selectInstalledAppsByComputerId(
     ORDER BY slug
     LIMIT $3
     """,
-  ) {
-    bindComputerId(0, computerId)
-    bindBool(1, active)
-    bindS64(2, limit)
-  }
+    listOf(
+      computerId.sql,
+      active?.sql,
+      limit.sql,
+    ),
+  )
 
   return rowIterator.list {
     getInstalledAppAndRelease()
@@ -109,25 +111,25 @@ suspend fun selectInstalledAppsByComputerId(
 
 private fun SqlRow.getInstalledAppAndRelease(): DbInstalledAppAndRelease {
   val installedApp = DbInstalledApp(
-    getInstalledAppId(0),
-    getInstant(1)!!,
-    getComputerId(2),
-    getAppSlug(3),
-    getBool(4),
-    getS64(5)!!,
-    getWasmoFileAddress(6),
-    getInstalledAppReleaseIdOrNull(7),
+    id = this[0]!!.installedAppId,
+    installedAt = this[1]!!.instant,
+    computerId = this[2]!!.computerId,
+    slug = this[3]!!.appSlug,
+    active = this[4]?.bool,
+    version = this[5]!!.s64,
+    wasmoFileAddress = this[6]!!.wasmoFileAddress,
+    activeReleaseId = this[7]?.installedAppReleaseId,
   )
 
-  val release = when (val releaseId = getInstalledAppReleaseIdOrNull(8)) {
+  val release = when (val releaseId = this[8]?.installedAppReleaseId) {
     null -> null
     else -> DbInstalledAppRelease(
-      releaseId,
-      getInstant(9)!!,
-      getComputerIdOrNull(10)!!,
-      getInstalledAppId(11),
-      getS64(12)!!,
-      decodeJson<AppManifest>(13),
+      id = releaseId,
+      firstActiveAt = this[9]!!.instant,
+      computerId = this[10]!!.computerId,
+      installedAppId = this[11]!!.installedAppId,
+      appVersion = this[12]!!.s64,
+      appManifestData = decodeJson<AppManifest>(13),
     )
   }
 
@@ -167,11 +169,12 @@ suspend fun selectInstalledAppByComputerIdAndSlug(
       ia.active ${if (active == null) "IS" else "="} $3
     LIMIT 1
     """,
-  ) {
-    bindComputerId(0, computerId)
-    bindAppSlug(1, slug)
-    bindBool(2, active)
-  }
+    listOf(
+      computerId.sql,
+      slug.sql,
+      active?.sql,
+    ),
+  )
   return rowIterator.singleOrNull {
     getInstalledAppAndRelease()
   }
@@ -194,9 +197,10 @@ suspend fun selectInstalledAppById(id: InstalledAppId): DbInstalledApp {
     WHERE id = $1
     LIMIT 1
     """,
-  ) {
-    bindInstalledAppId(0, id)
-  }
+    listOf(
+      id.sql,
+    ),
+  )
 
   return rowIterator.single {
     getInstalledApp()
@@ -209,7 +213,7 @@ suspend fun setRelease(
   activeReleaseId: InstalledAppReleaseId?,
   expectedVersion: Long,
   id: InstalledAppId,
-): Long {
+): ULong {
   return connection.execute(
     """
     UPDATE InstalledApp
@@ -220,22 +224,23 @@ suspend fun setRelease(
       version = $3 AND
       id = $4
     """,
-  ) {
-    bindS64(0, newVersion)
-    bindInstalledAppReleaseId(1, activeReleaseId)
-    bindS64(2, expectedVersion)
-    bindInstalledAppId(3, id)
-  }
+    listOf(
+      newVersion.sql,
+      activeReleaseId?.sql,
+      expectedVersion.sql,
+      id.sql,
+    ),
+  )
 }
 
 private fun SqlRow.getInstalledApp() = DbInstalledApp(
-  id = getInstalledAppId(0),
-  installedAt = getInstant(1)!!,
-  computerId = getComputerId(2),
-  slug = getAppSlug(3),
-  active = getBool(4),
-  version = getS64(5)!!,
-  wasmoFileAddress = getWasmoFileAddress(6),
-  activeReleaseId = getInstalledAppReleaseIdOrNull(7),
+  id = this[0]!!.installedAppId,
+  installedAt = this[1]!!.instant,
+  computerId = this[2]!!.computerId,
+  slug = this[3]!!.appSlug,
+  active = this[4]?.bool,
+  version = this[5]!!.s64,
+  wasmoFileAddress = this[6]!!.wasmoFileAddress,
+  activeReleaseId = this[7]?.installedAppReleaseId,
 )
 

@@ -1,14 +1,19 @@
 package com.wasmo.db.emails
 
-import com.wasmo.db.bindAccountId
-import com.wasmo.db.getAccountId
-import com.wasmo.db.getLinkedEmailAddressId
+import com.wasmo.db.accountId
+import com.wasmo.db.linkedEmailAddressId
+import com.wasmo.db.sql
 import com.wasmo.identifiers.AccountId
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
-import wasmo.sql.SqlRow
+import wasmo.sql.bool
+import wasmo.sql.get
+import wasmo.sql.instant
+import wasmo.sql.sql
+import wasmo.sql.string
 import wasmox.sql.list
 import wasmox.sql.singleOrNull
+import wit.wasmo.sql.v0_1_0.SqlRow
 
 context(connection: SqlConnection)
 suspend fun insertLinkedEmailAddress(
@@ -16,7 +21,7 @@ suspend fun insertLinkedEmailAddress(
   accountId: AccountId,
   emailAddress: String,
   active: Boolean,
-): Long {
+): ULong {
   return connection.execute(
     """
     INSERT INTO LinkedEmailAddress(
@@ -32,12 +37,13 @@ suspend fun insertLinkedEmailAddress(
       $4
     )
     """,
-  ) {
-    bindInstant(0, createdAt)
-    bindAccountId(1, accountId)
-    bindString(2, emailAddress)
-    bindBool(3, active)
-  }
+    listOf(
+      createdAt.sql,
+      accountId.sql,
+      emailAddress.sql,
+      active.sql,
+    ),
+  )
 }
 
 context(connection: SqlConnection)
@@ -57,10 +63,11 @@ suspend fun selectLinkedEmailAddressOrNull(
       email_address = $1 AND
       active = $2
     """,
-  ) {
-    bindString(0, emailAddress)
-    bindBool(1, true)
-  }
+    listOf(
+      emailAddress.sql,
+      true.sql,
+    ),
+  )
 
   return rowIterator.singleOrNull {
     getLinkedEmailAddress()
@@ -83,18 +90,19 @@ suspend fun findLinkedEmailAddresses(
     WHERE account_id = $1
     ORDER BY created_at
     """,
-  ) {
-    bindAccountId(0, accountId)
-  }
+    listOf(
+      accountId.sql,
+    ),
+  )
   return rowIterator.list {
     getLinkedEmailAddress()
   }
 }
 
 private fun SqlRow.getLinkedEmailAddress() = DbLinkedEmailAddress(
-  id = getLinkedEmailAddressId(0),
-  createdAt = getInstant(1)!!,
-  accountId = getAccountId(2),
-  emailAddress = getString(3)!!,
-  active = getBool(4)!!,
+  id = this[0]!!.linkedEmailAddressId,
+  createdAt = this[1]!!.instant,
+  accountId = this[2]!!.accountId,
+  emailAddress = this[3]!!.string,
+  active = this[4]!!.bool,
 )

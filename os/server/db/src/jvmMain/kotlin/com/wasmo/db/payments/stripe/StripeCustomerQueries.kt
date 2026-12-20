@@ -1,10 +1,15 @@
 package com.wasmo.db.payments.stripe
 
-import com.wasmo.db.bindStripeCustomerId
-import com.wasmo.db.getStripeCustomerId
+import com.wasmo.db.sql
+import com.wasmo.db.stripeCustomerId
 import com.wasmo.identifiers.StripeCustomerId
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
+import wasmo.sql.get
+import wasmo.sql.instant
+import wasmo.sql.s32
+import wasmo.sql.sql
+import wasmo.sql.string
 import wasmox.sql.single
 import wasmox.sql.singleOrNull
 
@@ -39,17 +44,18 @@ suspend fun insertStripeCustomer(
       $7
     ) RETURNING id
     """,
-  ) {
-    bindInstant(0, createdAt)
-    bindS32(1, version)
-    bindString(2, stripeCustomerId)
-    bindString(3, name)
-    bindString(4, email)
-    bindString(5, country)
-    bindString(6, postalCode)
-  }
+    listOf(
+      createdAt.sql,
+      version.sql,
+      stripeCustomerId.sql,
+      name.sql,
+      email.sql,
+      country.sql,
+      postalCode.sql,
+    ),
+  )
   return rowIterator.single {
-    getStripeCustomerId(0)
+    this[0]!!.stripeCustomerId
   }
 }
 
@@ -71,19 +77,20 @@ suspend fun findStripeCustomerByStripeCustomerId(
     FROM StripeCustomer
     WHERE stripe_customer_id = $1
     """,
-  ) {
-    bindString(0, stripeCustomerId)
-  }
+    listOf(
+      stripeCustomerId.sql,
+    ),
+  )
   return rowIterator.singleOrNull {
     DbStripeCustomer(
-      getStripeCustomerId(0),
-      getInstant(1)!!,
-      getS32(2)!!,
-      getString(3)!!,
-      getString(4)!!,
-      getString(5)!!,
-      getString(6)!!,
-      getString(7)!!,
+      this[0]!!.stripeCustomerId,
+      this[1]!!.instant,
+      this[2]!!.s32,
+      this[3]!!.string,
+      this[4]!!.string,
+      this[5]!!.string,
+      this[6]!!.string,
+      this[7]!!.string,
     )
   }
 }
@@ -97,7 +104,7 @@ suspend fun updateStripeCustomer(
   postalCode: String,
   expectedVersion: Int,
   id: StripeCustomerId,
-): Long {
+): ULong {
   return connection.execute(
     """
     UPDATE StripeCustomer
@@ -111,13 +118,14 @@ suspend fun updateStripeCustomer(
       version = $6 AND
       id = $7
     """,
-  ) {
-    bindS32(0, newVersion)
-    bindString(1, name)
-    bindString(2, email)
-    bindString(3, country)
-    bindString(4, postalCode)
-    bindS32(5, expectedVersion)
-    bindStripeCustomerId(6, id)
-  }
+    listOf(
+      newVersion.sql,
+      name.sql,
+      email.sql,
+      country.sql,
+      postalCode.sql,
+      expectedVersion.sql,
+      id.sql,
+    ),
+  )
 }

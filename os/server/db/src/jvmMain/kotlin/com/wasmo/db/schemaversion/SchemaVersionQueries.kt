@@ -1,11 +1,15 @@
 package com.wasmo.db.schemaversion
 
-import com.wasmo.db.getSchemaVersionId
+import com.wasmo.db.schemaVersionId
 import okio.ByteString
 import wasmo.sql.SqlConnection
-import wasmo.sql.SqlRow
+import wasmo.sql.bytes
+import wasmo.sql.get
+import wasmo.sql.s64
+import wasmo.sql.sql
 import wasmox.sql.SqlTransaction
 import wasmox.sql.single
+import wit.wasmo.sql.v0_1_0.SqlRow
 
 // id (primary key) of the one and only row that's ever in the table
 private const val DB_SCHEMA_VERSION_ID = 1
@@ -19,10 +23,11 @@ suspend fun getOrCreateSchemaVersion(versionZeroMigrationHash: ByteString): DbSc
 context(connection: SqlConnection)
 suspend fun getSchemaVersion(): DbSchemaVersion {
   val rowIterator = connection.executeQuery(
-    "SELECT id, version, migration_hash FROM DatabaseSchemaVersion WHERE id=$1"
-  ) {
-    bindS32(0, DB_SCHEMA_VERSION_ID)
-  }
+    "SELECT id, version, migration_hash FROM DatabaseSchemaVersion WHERE id=$1",
+    listOf(
+      DB_SCHEMA_VERSION_ID.sql,
+    ),
+  )
   return rowIterator.single() {
     getSchemaVersion()
   }
@@ -30,13 +35,14 @@ suspend fun getSchemaVersion(): DbSchemaVersion {
 
 context(connection: SqlConnection)
 suspend fun setSchemaVersion(version: Long, migrationHash: ByteString) {
-  val rowIterator = connection.execute(
-    "UPDATE DatabaseSchemaVersion SET version=$1, migration_hash=$2 WHERE id=$3"
-  ) {
-    bindS64(0, version)
-    bindBytes(1, migrationHash)
-    bindS32(2, DB_SCHEMA_VERSION_ID)
-  }
+  connection.execute(
+    "UPDATE DatabaseSchemaVersion SET version=$1, migration_hash=$2 WHERE id=$3",
+    listOf(
+      version.sql,
+      migrationHash.sql,
+      DB_SCHEMA_VERSION_ID.sql,
+    ),
+  )
 }
 
 context(transaction: SqlTransaction)
@@ -53,7 +59,7 @@ private suspend fun ensureSchemaVersionStored(versionZeroMigrationHash: ByteStri
       -- hash of the Map of migration SQLs up to and including version.
       migration_hash BYTEA NOT NULL
     )
-    """
+    """,
   )
   transaction.execute("ALTER TABLE DatabaseSchemaVersion DROP CONSTRAINT IF EXISTS only_one_row")
   // Use String interpolation because $1 arg placeholders aren't supported for ALTER TABLE.
@@ -64,16 +70,17 @@ private suspend fun ensureSchemaVersionStored(versionZeroMigrationHash: ByteStri
     INSERT INTO DatabaseSchemaVersion (id, version, migration_hash)
       VALUES ($1, $2, $3)
       ON CONFLICT (id) DO NOTHING;
-    """
-  ) {
-    bindS32(0, DB_SCHEMA_VERSION_ID) // id
-    bindS32(1, 0) // version
-    bindBytes(2, versionZeroMigrationHash) // migration_hash
-  }
+    """,
+    listOf(
+      DB_SCHEMA_VERSION_ID.sql, // id
+      0.sql, // version
+      versionZeroMigrationHash.sql, // migration_hash
+    ),
+  )
 }
 
 private fun SqlRow.getSchemaVersion(): DbSchemaVersion = DbSchemaVersion(
-  id = getSchemaVersionId(0),
-  version = getS64(1)!!,
-  migrationHash = getBytes(2)!!
+  id = this[0]!!.schemaVersionId,
+  version = this[1]!!.s64,
+  migrationHash = this[2]!!.bytes,
 )

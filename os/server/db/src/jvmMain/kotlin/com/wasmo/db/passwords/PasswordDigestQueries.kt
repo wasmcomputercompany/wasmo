@@ -1,14 +1,18 @@
 package com.wasmo.db.passwords
 
-import com.wasmo.db.bindAccountId
-import com.wasmo.db.getAccountId
-import com.wasmo.db.getPasswordDigestId
+import com.wasmo.db.accountId
+import com.wasmo.db.passwordDigestId
+import com.wasmo.db.sql
 import com.wasmo.identifiers.AccountId
 import com.wasmo.identifiers.PasswordDigest
 import com.wasmo.identifiers.PasswordDigestId
 import kotlin.time.Clock
 import kotlinx.serialization.json.Json
 import wasmo.sql.SqlConnection
+import wasmo.sql.get
+import wasmo.sql.instant
+import wasmo.sql.sql
+import wasmo.sql.string
 import wasmox.sql.single
 import wasmox.sql.singleOrNull
 
@@ -23,31 +27,40 @@ suspend fun findPasswordDigestForAccount(accountId: AccountId): DbPasswordDigest
         password_digest
       FROM PasswordDigest
       WHERE account_id = $1
-    """.trimIndent()
-  ) {
-    bindAccountId(0, accountId)
-  }
+    """.trimIndent(),
+    listOf(
+      accountId.sql,
+    ),
+  )
   return rowIterator.singleOrNull {
     DbPasswordDigest(
-      id = getPasswordDigestId(0),
-      accountId = getAccountId(1),
-      createdAt = getInstant(2)!!,
-      passwordDigest = Json.decodeFromString<PasswordDigest>(getString(3)!!)
+      id = this[0]!!.passwordDigestId,
+      accountId = this[1]!!.accountId,
+      createdAt = this[2]!!.instant,
+      passwordDigest = Json.decodeFromString<PasswordDigest>(this[3]!!.string),
     )
   }
 }
 
 context(connection: SqlConnection)
 suspend fun removePasswordDigest(accountId: AccountId) {
-  connection.execute("DELETE FROM Password WHERE account_id = $1") {
-    bindAccountId(0, accountId)
-  }
+  connection.execute(
+    "DELETE FROM Password WHERE account_id = $1",
+    listOf(
+      accountId.sql,
+    ),
+  )
 }
 
 context(connection: SqlConnection)
-suspend fun insertPasswordDigest(clock: Clock, accountId: AccountId, passwordDigest: PasswordDigest): PasswordDigestId {
+suspend fun insertPasswordDigest(
+  clock: Clock,
+  accountId: AccountId,
+  passwordDigest: PasswordDigest,
+): PasswordDigestId {
   val now = clock.now()
-  val rowIterator = connection.executeQuery("""
+  val rowIterator = connection.executeQuery(
+    """
     INSERT INTO PasswordDigest (
         account_id,
         created_at,
@@ -61,14 +74,15 @@ suspend fun insertPasswordDigest(clock: Clock, accountId: AccountId, passwordDig
         created_at = EXCLUDED.created_at,
         password_digest = EXCLUDED.password_digest
     RETURNING id
-    """.trimIndent())
-  {
-    bindAccountId(0, accountId)
-    bindInstant(1, now)
-    bindString(2, Json.encodeToString(passwordDigest))
-  }
+    """.trimIndent(),
+    listOf(
+      accountId.sql,
+      now.sql,
+      Json.encodeToString(passwordDigest).sql,
+    ),
+  )
   return rowIterator.single {
-    getPasswordDigestId(0)
+    this[0]!!.passwordDigestId
   }
 }
 

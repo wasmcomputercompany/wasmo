@@ -8,11 +8,19 @@ import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlPreparedStatement
 import app.cash.sqldelight.driver.r2dbc.R2dbcCursor
 import app.cash.sqldelight.driver.r2dbc.R2dbcPreparedStatement
+import dev.wasmo.brevity.Stream
+import dev.wasmo.brevity.receiveOrNull
 import okio.ByteString.Companion.toByteString
-import wasmo.sql.RowIterator
-import wasmo.sql.SqlBinder
 import wasmo.sql.SqlDatabase
-import wasmo.sql.SqlRow
+import wasmo.sql.bool
+import wasmo.sql.bytes
+import wasmo.sql.f64
+import wasmo.sql.get
+import wasmo.sql.s64
+import wasmo.sql.sql
+import wasmo.sql.string
+import wit.wasmo.sql.v0_1_0.SqlRow
+import wit.wasmo.sql.v0_1_0.SqlValue
 
 fun SqlDatabase.driver(): SqlDriver = WasmoSqlDriver(this)
 
@@ -35,10 +43,9 @@ private class WasmoSqlDriver(
       database.newConnection().use { connection ->
         connection.executeQuery(
           sql = sql,
-          bindParameters = {
-            if (binders != null) {
-              WasmoPreparedStatement(this).binders()
-            }
+          parameters = when {
+            binders != null -> buildList { WasmoPreparedStatement(this).binders() }
+            else -> listOf()
           },
         ).use { rowIterator ->
           mapper(WasmoSqlCursor(rowIterator)).await()
@@ -57,12 +64,11 @@ private class WasmoSqlDriver(
       database.newConnection().use { connection ->
         connection.execute(
           sql = sql,
-          bindParameters = {
-            if (binders != null) {
-              WasmoPreparedStatement(this).binders()
-            }
+          parameters = when {
+            binders != null -> buildList { WasmoPreparedStatement(this).binders() }
+            else -> listOf()
           },
-        )
+        ).toLong()
       }
     }
   }
@@ -103,47 +109,58 @@ private class WasmoSqlDriver(
 }
 
 private class WasmoPreparedStatement(
-  private val sqlBinder: SqlBinder,
+  private val parameters: MutableList<SqlValue?>,
 ) : SqlPreparedStatement, R2dbcPreparedStatement {
   override fun bindBoolean(index: Int, boolean: Boolean?) {
-    sqlBinder.bindBool(index, boolean)
+    parameters.requireSize(index + 1)
+    parameters[index] = boolean?.sql
   }
 
   override fun bindBytes(index: Int, bytes: ByteArray?) {
-    sqlBinder.bindBytes(index, bytes?.toByteString())
+    parameters.requireSize(index + 1)
+    parameters[index] = bytes?.toByteString()?.sql
   }
 
   override fun bindDouble(index: Int, double: Double?) {
-    sqlBinder.bindF64(index, double)
+    parameters.requireSize(index + 1)
+    parameters[index] = double?.sql
   }
 
   override fun bindLong(index: Int, long: Long?) {
-    sqlBinder.bindS64(index, long)
+    parameters.requireSize(index + 1)
+    parameters[index] = long?.sql
   }
 
   override fun bindString(index: Int, string: String?) {
-    sqlBinder.bindString(index, string)
+    parameters.requireSize(index + 1)
+    parameters[index] = string?.sql
+  }
+
+  private fun <T> MutableList<T?>.requireSize(size: Int) {
+    for (i in this.size until size) {
+      add(null)
+    }
   }
 }
 
 private class WasmoSqlCursor(
-  private val rowIterator: RowIterator,
+  private val stream: Stream.Receiver<SqlRow>,
 ) : SqlCursor, R2dbcCursor {
   private var row: SqlRow? = null
 
   override fun next() = QueryResult.AsyncValue {
-    val row = rowIterator.next()
+    val row = stream.receiveOrNull()
     this@WasmoSqlCursor.row = row
     row != null
   }
 
-  override fun getBoolean(index: Int) = row!!.getBool(index)
+  override fun getBoolean(index: Int) = row!![index]?.bool
 
-  override fun getBytes(index: Int) = row!!.getBytes(index)?.toByteArray()
+  override fun getBytes(index: Int) = row!![index]?.bytes?.toByteArray()
 
-  override fun getDouble(index: Int) = row!!.getF64(index)
+  override fun getDouble(index: Int) = row!![index]?.f64
 
-  override fun getLong(index: Int): Long? = row!!.getS64(index)
+  override fun getLong(index: Int): Long? = row!![index]?.s64
 
-  override fun getString(index: Int) = row!!.getString(index)
+  override fun getString(index: Int) = row!![index]?.string
 }

@@ -20,6 +20,7 @@ import com.wasmo.sql.testing.insertIntoAllTypes
 import com.wasmo.sql.testing.insertKeyValue
 import com.wasmo.sql.testing.selectFromAllTypes
 import com.wasmo.sql.testing.updateBalances
+import dev.wasmo.brevity.receiveOrNull
 import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.time.Instant
@@ -27,6 +28,10 @@ import kotlin.uuid.Uuid
 import kotlinx.coroutines.test.runTest
 import okio.ByteString
 import okio.ByteString.Companion.encodeUtf8
+import wasmo.sql.get
+import wasmo.sql.json
+import wasmo.sql.sql
+import wasmo.sql.string
 import wit.wasmo.json.v0_1_0.JsonLiteral
 
 class RealSqlServiceTest {
@@ -113,8 +118,8 @@ class RealSqlServiceTest {
       ).use {
         buildList {
           while (true) {
-            val row = it.next() ?: break
-            add(row.getJson(0))
+            val row = it.receiveOrNull() ?: break
+            add(row[0]?.json)
           }
         }
       }
@@ -182,9 +187,12 @@ class RealSqlServiceTest {
 
       val queryDinnerTable = "SELECT * FROM Dinner WHERE location = $1"
       val location = "Dining room"
-      connection.executeQuery(queryDinnerTable) {
-        this.bindString(0, location)
-      }
+      connection.executeQuery(
+        queryDinnerTable,
+        listOf(
+          location.sql,
+        ),
+      )
 
       val queryStarted = tester.events.removeLast().assertIsInstanceOf<SqlExecuteStartedEvent>()
       assertThat(queryStarted.query).isEqualTo(queryDinnerTable)
@@ -198,8 +206,8 @@ class RealSqlServiceTest {
   fun `transaction scoped settings are isolated`() = runTest {
     tester.sqlDatabase.newConnection().use { connection ->
       connection.executeQuery("SELECT current_setting('TIMEZONE')").use { rowIterator ->
-        val row = rowIterator.next()!!
-        assertThat(row.getString(0)).isEqualTo("Etc/UTC")
+        val row = rowIterator.receiveOrNull()!!
+        assertThat(row[0]?.string).isEqualTo("Etc/UTC")
       }
     }
     tester.sqlDatabase.newConnection().use { connection ->
@@ -207,8 +215,8 @@ class RealSqlServiceTest {
     }
     tester.sqlDatabase.newConnection().use { connection ->
       connection.executeQuery("SELECT current_setting('TIMEZONE')").use { rowIterator ->
-        val row = rowIterator.next()!!
-        assertThat(row.getString(0)).isEqualTo("Etc/UTC")
+        val row = rowIterator.receiveOrNull()!!
+        assertThat(row[0]?.string).isEqualTo("Etc/UTC")
       }
     }
   }
@@ -239,7 +247,7 @@ class RealSqlServiceTest {
   }
 }
 
-inline fun <reified T: Any> Any.assertIsInstanceOf(): T {
+inline fun <reified T : Any> Any.assertIsInstanceOf(): T {
   assertThat(this).isInstanceOf<T>()
   return this as T
 }

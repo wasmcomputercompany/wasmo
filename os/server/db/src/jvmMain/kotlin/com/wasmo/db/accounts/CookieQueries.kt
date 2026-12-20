@@ -1,11 +1,15 @@
 package com.wasmo.db.accounts
 
-import com.wasmo.db.bindAccountId
-import com.wasmo.db.getAccountId
-import com.wasmo.db.getCookieId
+import com.wasmo.db.accountId
+import com.wasmo.db.cookieId
+import com.wasmo.db.sql
 import com.wasmo.identifiers.AccountId
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
+import wasmo.sql.get
+import wasmo.sql.instant
+import wasmo.sql.sql
+import wasmo.sql.string
 import wasmox.sql.singleOrNull
 
 context(connection: SqlConnection)
@@ -22,18 +26,19 @@ suspend fun findCookieByToken(token: String): DbCookie? {
     FROM Cookie
     WHERE token = $1
     """,
-  ) {
-    bindString(0, token)
-  }
+    listOf(
+      token.sql,
+    ),
+  )
 
   return rowIterator.singleOrNull {
     DbCookie(
-      getCookieId(0),
-      getInstant(1)!!,
-      getAccountId(2),
-      getString(3)!!,
-      getString(4),
-      getString(5),
+      this[0]!!.cookieId,
+      this[1]!!.instant,
+      this[2]!!.accountId,
+      this[3]!!.string,
+      this[4]?.string,
+      this[5]?.string,
     )
   }
 }
@@ -45,7 +50,7 @@ suspend fun insertCookie(
   token: String,
   created_by_user_agent: String?,
   created_by_ip: String?,
-): Long {
+): ULong {
   return connection.execute(
     """
     INSERT INTO Cookie(
@@ -63,28 +68,30 @@ suspend fun insertCookie(
       $5
     )
     """,
-  ) {
-    bindInstant(0, created_at)
-    bindAccountId(1, account_id)
-    bindString(2, token)
-    bindString(3, created_by_user_agent)
-    bindString(4, created_by_ip)
-  }
+    listOf(
+      created_at.sql,
+      account_id.sql,
+      token.sql,
+      created_by_user_agent?.sql,
+      created_by_ip?.sql,
+    ),
+  )
 }
 
 context(connection: SqlConnection)
 suspend fun updateAccountIdByAccountId(
   targetAccountId: AccountId,
   sourceAccountId: AccountId,
-): Long {
+): ULong {
   return connection.execute(
     """
     UPDATE Cookie
     SET account_id = $1
     WHERE account_id = $2
     """,
-  ) {
-    bindAccountId(0, targetAccountId)
-    bindAccountId(1, sourceAccountId)
-  }
+    listOf(
+      targetAccountId.sql,
+      sourceAccountId.sql,
+    ),
+  )
 }

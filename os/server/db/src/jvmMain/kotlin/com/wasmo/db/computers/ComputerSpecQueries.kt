@@ -1,19 +1,21 @@
 package com.wasmo.db.computers
 
-import com.wasmo.db.bindAccountId
-import com.wasmo.db.bindComputerId
-import com.wasmo.db.bindComputerSlug
-import com.wasmo.db.bindComputerSpecId
-import com.wasmo.db.getAccountId
-import com.wasmo.db.getComputerIdOrNull
-import com.wasmo.db.getComputerSlug
-import com.wasmo.db.getComputerSpecId
+import com.wasmo.db.accountId
+import com.wasmo.db.computerId
+import com.wasmo.db.computerSlug
+import com.wasmo.db.computerSpecId
+import com.wasmo.db.sql
 import com.wasmo.identifiers.AccountId
 import com.wasmo.identifiers.ComputerId
 import com.wasmo.identifiers.ComputerSlug
 import com.wasmo.identifiers.ComputerSpecId
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
+import wasmo.sql.get
+import wasmo.sql.instant
+import wasmo.sql.s64
+import wasmo.sql.sql
+import wasmo.sql.string
 import wasmox.sql.single
 import wasmox.sql.singleOrNull
 
@@ -33,19 +35,20 @@ suspend fun selectComputerSpecByToken(token: String): DbComputerSpec? {
     WHERE token = $1
     LIMIT 1
     """,
-  ) {
-    bindString(0, token)
-  }
+    listOf(
+      token.sql,
+    ),
+  )
 
   return rowIterator.singleOrNull {
     DbComputerSpec(
-      getComputerSpecId(0),
-      getInstant(1)!!,
-      getS64(2)!!,
-      getAccountId(3),
-      getString(4)!!,
-      getComputerSlug(5),
-      getComputerIdOrNull(6),
+      id = this[0]!!.computerSpecId,
+      createdAt = this[1]!!.instant,
+      version = this[2]!!.s64,
+      accountId = this[3]!!.accountId,
+      token = this[4]!!.string,
+      slug = this[5]!!.computerSlug,
+      computerId = this[6]?.computerId,
     )
   }
 }
@@ -75,15 +78,16 @@ suspend fun insertComputerSpec(
       $5
     ) RETURNING id
     """,
-  ) {
-    bindInstant(0, created_at)
-    bindS64(1, version)
-    bindAccountId(2, account_id)
-    bindString(3, token)
-    bindComputerSlug(4, slug)
-  }
+    listOf(
+      created_at.sql,
+      version.sql,
+      account_id.sql,
+      token.sql,
+      slug.sql,
+    ),
+  )
   return rowIterator.single {
-    getComputerSpecId(0)
+    this[0]!!.computerSpecId
   }
 }
 
@@ -93,7 +97,7 @@ suspend fun linkComputer(
   computer_id: ComputerId?,
   expected_version: Long,
   id: ComputerSpecId,
-): Long {
+): ULong {
   return connection.execute(
     """
     UPDATE ComputerSpec
@@ -104,10 +108,11 @@ suspend fun linkComputer(
       version = $3 AND
       id = $4
     """,
-  ) {
-    bindS64(0, new_version)
-    bindComputerId(1, computer_id)
-    bindS64(2, expected_version)
-    bindComputerSpecId(3, id)
-  }
+    listOf(
+      new_version.sql,
+      computer_id?.sql,
+      expected_version.sql,
+      id.sql,
+    ),
+  )
 }

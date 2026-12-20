@@ -1,19 +1,21 @@
 package com.wasmo.db.installedapps
 
-import com.wasmo.db.bindComputerId
-import com.wasmo.db.bindInstalledAppId
-import com.wasmo.db.bindInstalledAppReleaseId
-import com.wasmo.db.bindJson
+import com.wasmo.db.computerId
 import com.wasmo.db.decodeJson
-import com.wasmo.db.getComputerId
-import com.wasmo.db.getInstalledAppId
-import com.wasmo.db.getInstalledAppReleaseId
+import com.wasmo.db.installedAppId
+import com.wasmo.db.installedAppReleaseId
+import com.wasmo.db.sql
+import com.wasmo.db.sqlJson
 import com.wasmo.identifiers.ComputerId
 import com.wasmo.identifiers.InstalledAppId
 import com.wasmo.identifiers.InstalledAppReleaseId
 import com.wasmo.packaging.AppManifest
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
+import wasmo.sql.get
+import wasmo.sql.instant
+import wasmo.sql.s64
+import wasmo.sql.sql
 import wasmox.sql.single
 import wasmox.sql.singleOrNull
 
@@ -42,15 +44,16 @@ suspend fun insertInstalledAppRelease(
       $5
     ) RETURNING id
     """,
-  ) {
-    bindInstant(0, firstActiveAt)
-    bindComputerId(1, computerId)
-    bindInstalledAppId(2, installedAppId)
-    bindS64(3, appVersion)
-    bindJson(4, appManifestData)
-  }
+    listOf(
+      firstActiveAt.sql,
+      computerId.sql,
+      installedAppId.sql,
+      appVersion.sql,
+      sqlJson(4, appManifestData),
+    ),
+  )
   return rowIterator.single {
-    getInstalledAppReleaseId(0)
+    this[0]!!.installedAppReleaseId
   }
 }
 
@@ -70,19 +73,20 @@ suspend fun selectInstalledAppReleaseById(
     FROM InstalledAppRelease
     WHERE id = $1
     LIMIT 1
-    """
-  ) {
-    bindInstalledAppReleaseId(0, id)
-  }
+    """,
+    listOf(
+      id.sql,
+    )
+  )
 
   return rowIterator.singleOrNull {
     DbInstalledAppRelease(
-      getInstalledAppReleaseId(0),
-      getInstant(1)!!,
-      getComputerId(2),
-      getInstalledAppId(3),
-      getS64(4)!!,
-      decodeJson<AppManifest>(5),
+      id = this[0]!!.installedAppReleaseId,
+      firstActiveAt = this[1]!!.instant,
+      computerId = this[2]!!.computerId,
+      installedAppId = this[3]!!.installedAppId,
+      appVersion = this[4]!!.s64,
+      appManifestData = decodeJson<AppManifest>(5),
     )
   }
 }

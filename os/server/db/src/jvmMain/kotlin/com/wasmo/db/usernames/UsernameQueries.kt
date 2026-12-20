@@ -1,27 +1,31 @@
 package com.wasmo.db.usernames
 
 import com.wasmo.api.AccountSignInConfig
-import com.wasmo.db.bindAccountId
-import com.wasmo.db.bindUsername
-import com.wasmo.db.getAccountId
-import com.wasmo.db.getUsernameId
+import com.wasmo.db.accountId
+import com.wasmo.db.sql
+import com.wasmo.db.usernameId
 import com.wasmo.identifiers.AccountId
 import com.wasmo.identifiers.UsernameSlug
 import kotlin.time.Instant
 import wasmo.sql.SqlConnection
 import wasmo.sql.SqlError
 import wasmo.sql.SqlException
-import wasmo.sql.SqlRow
+import wasmo.sql.bool
+import wasmo.sql.get
+import wasmo.sql.instant
+import wasmo.sql.sql
+import wasmo.sql.string
 import wasmox.sql.SqlTransaction
 import wasmox.sql.list
 import wasmox.sql.singleOrNull
+import wit.wasmo.sql.v0_1_0.SqlRow
 
 context(connection: SqlConnection)
 suspend fun insertUsername(
   createdAt: Instant,
   accountId: AccountId,
   usernameSlug: UsernameSlug,
-): Long {
+): ULong {
   return connection.execute(
     """
     INSERT INTO Username(
@@ -37,12 +41,13 @@ suspend fun insertUsername(
       $4
     )
     """,
-  ) {
-    bindInstant(0, createdAt)
-    bindAccountId(1, accountId)
-    bindString(2, usernameSlug.value)
-    bindString(3, usernameSlug.normalizedValue)
-  }
+    listOf(
+      createdAt.sql,
+      accountId.sql,
+      usernameSlug.value.sql,
+      usernameSlug.normalizedValue.sql,
+    ),
+  )
 }
 
 /**
@@ -58,17 +63,17 @@ suspend fun replaceUsername(
   accountId: AccountId,
   replacedUsername: UsernameSlug,
   replacementUsername: UsernameSlug,
-): Long {
+): ULong {
   val rowsAffectedByDelete = deleteUsername(
     deletedAt = replacedAt,
     accountId = accountId,
     username = replacedUsername,
   )
-  if (rowsAffectedByDelete == 0L) {
+  if (rowsAffectedByDelete == 0UL) {
     throw SqlException(
       SqlError(
-        "Failed to delete username $replacedUsername for accountId $accountId"
-      )
+        "Failed to delete username $replacedUsername for accountId $accountId",
+      ),
     )
   }
   val rowsAffectedByInsert = insertUsername(
@@ -89,18 +94,18 @@ private suspend fun deleteUsername(
   deletedAt: Instant,
   accountId: AccountId,
   username: UsernameSlug,
-): Long =
-  connection.execute(
-    """
-      UPDATE Username
-      SET deleted_at = $1
-      WHERE account_id = $2 AND username = $3 AND deleted_at IS NULL
-    """.trimIndent()
-  ) {
-    bindInstant(0, deletedAt)
-    bindAccountId(1, accountId)
-    bindString(2, username.value)
-  }
+): ULong = connection.execute(
+  """
+  UPDATE Username
+  SET deleted_at = $1
+  WHERE account_id = $2 AND username = $3 AND deleted_at IS NULL
+  """.trimIndent(),
+  listOf(
+    deletedAt.sql,
+    accountId.sql,
+    username.value.sql,
+  ),
+)
 
 context(connection: SqlConnection)
 suspend fun findUsernameOrNull(
@@ -120,10 +125,11 @@ suspend fun findUsernameOrNull(
     ORDER BY created_at ASC
     LIMIT $2
     """,
-  ) {
-    bindAccountId(0, accountId)
-    bindS64(1, 1)
-  }
+    listOf(
+      accountId.sql,
+      1L.sql,
+    ),
+  )
   return rowIterator.singleOrNull {
     getUsername()
   }
@@ -152,9 +158,10 @@ suspend fun selectLinkedUsernameOrNullAllowDeleted(
     WHERE username = $1
     LIMIT 1
     """,
-  ) {
-    bindUsername(0, username)
-  }
+    listOf(
+      username.sql,
+    ),
+  )
   return rowIterator.singleOrNull {
     getUsername()
   }
@@ -170,12 +177,13 @@ suspend fun findAccountId(
       FROM Username
       WHERE username = $1
       LIMIT 1
-    """.trimIndent()
-  ) {
-    bindUsername(0, username)
-  }
+    """.trimIndent(),
+    listOf(
+      username.sql,
+    ),
+  )
   return rowIterator.singleOrNull {
-    getAccountId(0)
+    this[0]!!.accountId
   }
 }
 
@@ -200,26 +208,27 @@ suspend fun findUsernamesThatCanSignIn(
     ORDER BY username ASC
     LIMIT $1
     """,
-  ) {
-    bindS64(0, limit)
-  }
+    listOf(
+      limit.sql,
+    )
+  )
   return rowIterator.list {
     getUsernameAndSignInConfig()
   }.associate({ it })
 }
 
 private fun SqlRow.getUsernameAndSignInConfig(): Pair<DbUsername, AccountSignInConfig> =
-  this.getUsername() to AccountSignInConfig(isPasswordRequired = getBool(6)!!)
+  this.getUsername() to AccountSignInConfig(isPasswordRequired = this[6]!!.bool)
 
 private fun SqlRow.getUsername(): DbUsername =
   DbUsername(
-    id = getUsernameId(0),
-    createdAt = getInstant(1)!!,
-    accountId = getAccountId(2),
-    username = UsernameSlug(getString(3)!!),
-    deletedAt = getInstant(5)
+    id = this[0]!!.usernameId,
+    createdAt = this[1]!!.instant,
+    accountId = this[2]!!.accountId,
+    username = UsernameSlug(this[3]!!.string),
+    deletedAt = this[5]?.instant,
   ).also {
-    val normalizedValue = getString(4)
+    val normalizedValue = this[4]?.string
     check(normalizedValue == it.username.normalizedValue) {
       // This indicates a programming error on the Wasmo side.
       // It means that our normalization algorithm has changed and that we ought to create a DB
