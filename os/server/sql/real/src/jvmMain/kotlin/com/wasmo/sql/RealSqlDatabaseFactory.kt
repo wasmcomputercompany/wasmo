@@ -9,24 +9,24 @@ import dev.wasmo.brevity.HostThread
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
-import wasmo.sql.SqlDatabase
-import wasmo.sql.SqlService
+import wit.wasmo.sql.v0_1_0.SqlDatabase
+import wit.wasmo.sql.v0_1_0.SqlDatabaseFactory
 
 /**
  * Provisions databases for applications.
  */
 @Inject
 @SingleIn(InstalledAppScope::class)
-class RealSqlService(
+class RealSqlDatabaseFactory(
   @ForInstalledApp val coroutineScope: CoroutineScope,
   @ForInstalledApp val hostThread: HostThread,
   private val sqlDatabaseProvisioner: SqlDatabaseProvisioner,
   private val vertxRowMetadataHack: VertxRowMetadataHack,
   private val eventListener: EventListener,
-) : SqlService {
+) : SqlDatabaseFactory, AutoCloseable {
   private val closeTracker = CloseTracker()
 
-  override suspend fun getOrCreate(name: String): SqlDatabase {
+  override suspend fun get(name: String): SqlDatabase {
     val databaseSlug = DatabaseSlug(name)
     return closeTracker.track { closeListener ->
       val databaseAddress = sqlDatabaseProvisioner.getOrProvision(databaseSlug)

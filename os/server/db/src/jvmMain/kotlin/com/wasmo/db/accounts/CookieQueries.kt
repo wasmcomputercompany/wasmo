@@ -5,12 +5,12 @@ import com.wasmo.db.cookieId
 import com.wasmo.db.sql
 import com.wasmo.identifiers.AccountId
 import kotlin.time.Instant
-import wasmo.sql.SqlConnection
 import wasmo.sql.get
 import wasmo.sql.instant
 import wasmo.sql.sql
 import wasmo.sql.string
 import wasmox.sql.singleOrNull
+import wit.wasmo.sql.v0_1_0.SqlConnection
 
 context(connection: SqlConnection)
 suspend fun findCookieByToken(token: String): DbCookie? {

@@ -25,12 +25,11 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import kotlin.time.Clock
-import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import org.jetbrains.annotations.VisibleForTesting
-import wasmo.sql.SqlDatabase
 import wasmox.sql.SqlTransaction
 import wasmox.sql.transaction
+import wit.wasmo.sql.v0_1_0.SqlDatabase
 
 val PasswordAuthenticationRateLimit = RateLimit(
   count = 5,

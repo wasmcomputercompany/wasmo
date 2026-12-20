@@ -1,6 +1,5 @@
 package com.wasmo.support.closetracker
 
-import java.io.Closeable
 import java.util.concurrent.LinkedBlockingDeque
 
 /**
@@ -10,7 +9,7 @@ class CloseTracker {
   // TODO: consider using WeakReferences for these, and logging an error if a closeable is leaked.
   private val entries = LinkedBlockingDeque<Entry>()
 
-  suspend fun <T : Closeable> track(block: suspend (CloseListener) -> T): T {
+  suspend fun <T : AutoCloseable> track(block: suspend (CloseListener) -> T): T {
     val entry = Entry()
     val result = block(entry)
     entry.closeable = result
@@ -40,7 +39,7 @@ class CloseTracker {
   }
 
   private inner class Entry : CloseListener {
-    lateinit var closeable: Closeable
+    lateinit var closeable: AutoCloseable
 
     override fun onClose() {
       entries.remove(this)

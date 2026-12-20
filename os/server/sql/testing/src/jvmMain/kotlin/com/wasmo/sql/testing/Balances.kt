@@ -1,11 +1,13 @@
 package com.wasmo.sql.testing
 
 import dev.wasmo.brevity.receiveOrNull
-import wasmo.sql.SqlConnection
+import wasmo.sql.execute
+import wasmo.sql.executeQuery
 import wasmo.sql.get
 import wasmo.sql.s64
 import wasmo.sql.sql
 import wasmo.sql.string
+import wit.wasmo.sql.v0_1_0.SqlConnection
 
 suspend fun SqlConnection.createTableBalances() {
   execute(

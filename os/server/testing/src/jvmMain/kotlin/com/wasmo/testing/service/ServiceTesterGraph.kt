@@ -21,7 +21,7 @@ import com.wasmo.passwords.PasswordBindings
 import com.wasmo.permits.PermitService
 import com.wasmo.permits.PermitsBindings
 import com.wasmo.sql.ProvisioningDb
-import com.wasmo.sql.SqlServiceBindings
+import com.wasmo.sql.SqlBindings
 import com.wasmo.sql.WasmoPostgresqlConfig
 import com.wasmo.support.issues.Issue
 import com.wasmo.testing.FakeAppPublisher
@@ -42,8 +42,8 @@ import okio.FileSystem
 import okio.Path
 import wasmo.http.FakeHttpService
 import wasmo.objectstore.FakeObjectStore
-import wasmo.sql.SqlDatabase
 import wasmo.time.FakeClock
+import wit.wasmo.sql.v0_1_0.SqlDatabase
 
 @DependencyGraph(
   scope = OsScope::class,
@@ -56,7 +56,7 @@ import wasmo.time.FakeClock
     PasskeysBindings::class,
     PasswordBindings::class,
     PermitsBindings::class,
-    SqlServiceBindings::class,
+    SqlBindings::class,
     ServiceTesterBindings::class,
     UsernameBindings::class,
     WasiCliBindings::class,

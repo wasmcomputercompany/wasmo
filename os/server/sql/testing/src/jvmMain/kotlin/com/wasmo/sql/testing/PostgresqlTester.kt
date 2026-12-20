@@ -8,7 +8,7 @@ import com.wasmo.sql.RealOsDatabaseInitializer
 import com.wasmo.sql.VertxRowMetadataHack
 import com.wasmo.sql.asSqlDatabase
 import dev.wasmo.brevity.testing.TestHostThread
-import wasmo.sql.SqlDatabase
+import wit.wasmo.sql.v0_1_0.SqlDatabase
 
 class PostgresqlTester : CoroutineTestInterceptor {
   private var run: Run? = null

@@ -4,9 +4,10 @@ import dev.wasmo.brevity.receiveOrNull
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 import okio.ByteString
-import wasmo.sql.SqlConnection
 import wasmo.sql.bool
 import wasmo.sql.bytes
+import wasmo.sql.execute
+import wasmo.sql.executeQuery
 import wasmo.sql.f32
 import wasmo.sql.f64
 import wasmo.sql.get
@@ -18,6 +19,7 @@ import wasmo.sql.sql
 import wasmo.sql.string
 import wasmo.sql.uuid
 import wit.wasmo.json.v0_1_0.JsonLiteral
+import wit.wasmo.sql.v0_1_0.SqlConnection
 
 data class AllTypes(
   val valueBool: Boolean? = null,

@@ -33,7 +33,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okio.ByteString.Companion.decodeHex
 import okio.ByteString.Companion.encodeUtf8
 import okio.Path.Companion.toPath
-import wasmo.sql.SqlDatabase
+import wit.wasmo.sql.v0_1_0.SqlDatabase
 
 class HomelabCommand : CliktCommand() {
   val container: Boolean by option("--container")

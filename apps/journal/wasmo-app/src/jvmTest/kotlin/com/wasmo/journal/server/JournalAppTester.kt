@@ -4,7 +4,7 @@ import app.cash.burst.coroutines.CoroutineTestFunction
 import app.cash.burst.coroutines.CoroutineTestInterceptor
 import com.wasmo.journal.server.publishing.SitePublisher
 import wasmo.app.FakePlatform
-import wasmo.sql.FakeSqlService
+import wasmo.sql.FakeSqlDatabaseFactory
 import wasmo.time.FakeClock
 
 class JournalAppTester : CoroutineTestInterceptor {
@@ -22,12 +22,12 @@ class JournalAppTester : CoroutineTestInterceptor {
     get() = platform.clock
 
   override suspend fun intercept(testFunction: CoroutineTestFunction) {
-    FakeSqlService(
+    FakeSqlDatabaseFactory(
       databaseName = "journal_test",
       testScope = testFunction.scope,
-    ).use { sqlService ->
+    ).use { sqlDatabaseFactory ->
       val platform = FakePlatform(
-        sqlService = sqlService,
+        sqlDatabaseFactory = sqlDatabaseFactory,
       )
       val app = JournalWasmoApp.Factory(prettyPrint = true)
         .create(platform)

@@ -28,13 +28,15 @@ import kotlin.uuid.Uuid
 import kotlinx.coroutines.test.runTest
 import okio.ByteString
 import okio.ByteString.Companion.encodeUtf8
+import wasmo.sql.execute
+import wasmo.sql.executeQuery
 import wasmo.sql.get
 import wasmo.sql.json
 import wasmo.sql.sql
 import wasmo.sql.string
 import wit.wasmo.json.v0_1_0.JsonLiteral
 
-class RealSqlServiceTest {
+class RealSqlDatabaseFactoryTest {
   @InterceptTest
   private val tester = PostgresqlTester()
 

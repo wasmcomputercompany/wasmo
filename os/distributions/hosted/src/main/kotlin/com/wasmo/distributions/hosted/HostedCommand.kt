@@ -25,7 +25,7 @@ import kotlinx.coroutines.runBlocking
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okio.ByteString.Companion.decodeHex
 import okio.ByteString.Companion.encodeUtf8
-import wasmo.sql.SqlDatabase
+import wit.wasmo.sql.v0_1_0.SqlDatabase
 
 class HostedCommand : CliktCommand() {
   override fun run() = runBlocking {

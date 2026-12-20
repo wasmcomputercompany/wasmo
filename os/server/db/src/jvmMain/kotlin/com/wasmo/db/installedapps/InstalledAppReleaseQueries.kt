@@ -11,13 +11,13 @@ import com.wasmo.identifiers.InstalledAppId
 import com.wasmo.identifiers.InstalledAppReleaseId
 import com.wasmo.packaging.AppManifest
 import kotlin.time.Instant
-import wasmo.sql.SqlConnection
 import wasmo.sql.get
 import wasmo.sql.instant
 import wasmo.sql.s64
 import wasmo.sql.sql
 import wasmox.sql.single
 import wasmox.sql.singleOrNull
+import wit.wasmo.sql.v0_1_0.SqlConnection
 
 context(connection: SqlConnection)
 suspend fun insertInstalledAppRelease(

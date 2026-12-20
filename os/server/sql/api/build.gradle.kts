@@ -12,6 +12,7 @@ kotlin {
   sourceSets {
     val jvmMain by getting {
       dependencies {
+        implementation(libs.brevity)
         implementation(libs.okio)
         implementation(libs.vertx.postgresql)
         implementation(projects.identifiers)

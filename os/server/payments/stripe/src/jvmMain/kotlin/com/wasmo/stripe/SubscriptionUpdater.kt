@@ -9,15 +9,15 @@ import com.wasmo.db.payments.stripe.insertStripeCustomer
 import com.wasmo.db.payments.stripe.updateStripeCustomer
 import com.wasmo.identifiers.OsScope
 import com.wasmo.identifiers.StripeCustomerId
-import com.wasmo.payments.SubscriptionPeriodSnapshot
 import com.wasmo.payments.PaymentsService
+import com.wasmo.payments.SubscriptionPeriodSnapshot
 import com.wasmo.payments.SubscriptionSnapshot
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlin.time.Clock
-import wasmo.sql.SqlDatabase
 import wasmox.sql.SqlTransaction
 import wasmox.sql.transaction
+import wit.wasmo.sql.v0_1_0.SqlDatabase
 
 /**
  * Call the Stripe API and sync a subscription to the database.

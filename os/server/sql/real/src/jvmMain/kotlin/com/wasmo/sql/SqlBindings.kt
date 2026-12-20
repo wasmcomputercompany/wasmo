@@ -2,10 +2,10 @@ package com.wasmo.sql
 
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
-import wasmo.sql.SqlService
+import wit.wasmo.sql.v0_1_0.SqlDatabaseFactory
 
 @BindingContainer
-abstract class SqlServiceBindings {
+abstract class SqlBindings {
   @Binds
   abstract fun bindOsDatabaseInitializer(real: RealOsDatabaseInitializer): OsDatabaseInitializer
 
@@ -13,5 +13,5 @@ abstract class SqlServiceBindings {
   abstract fun bindSqlDatabaseProvisioner(real: RealSqlDatabaseProvisioner): SqlDatabaseProvisioner
 
   @Binds
-  abstract fun bindSqlService(real: RealSqlService): SqlService
+  abstract fun bindSqlDatabaseFactory(real: RealSqlDatabaseFactory): SqlDatabaseFactory
 }

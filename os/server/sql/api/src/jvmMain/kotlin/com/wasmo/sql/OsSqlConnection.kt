@@ -1,7 +1,7 @@
 package com.wasmo.sql
 
 import io.vertx.sqlclient.SqlClient
-import wasmo.sql.SqlConnection
+import wit.wasmo.sql.v0_1_0.SqlConnection
 
 /**
  * Punch through our tidy abstractions to expose the underlying [SqlClient] when that's what we
@@ -9,6 +9,6 @@ import wasmo.sql.SqlConnection
  *
  * This is used to share a SQL transaction with our Absurd job queue.
  */
-interface OsSqlConnection : SqlConnection {
-  val sqlClient: SqlClient
+abstract class OsSqlConnection : SqlConnection() {
+  abstract val sqlClient: SqlClient
 }

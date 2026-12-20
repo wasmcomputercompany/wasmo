@@ -9,12 +9,13 @@ import com.wasmo.testing.service.ServiceTester
 import dev.wasmo.brevity.receiveOrNull
 import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
-import wasmo.sql.SqlDatabase
+import wasmo.sql.execute
 import wasmo.sql.get
 import wasmo.sql.sql
 import wasmo.sql.string
+import wit.wasmo.sql.v0_1_0.SqlDatabase
 
-class InstalledAppSqlServiceTest {
+class InstalledAppSqlDatabaseFactoryTest {
   @InterceptTest
   val tester = ServiceTester()
 
@@ -25,7 +26,7 @@ class InstalledAppSqlServiceTest {
     val installedApp = computer.getApp(tester.sampleApps.snake.publishedApp)
 
     val wasmoApp = installedApp.load() as SnakeApp
-    val sqlDatabase = wasmoApp.platform.sqlService.getOrCreate()
+    val sqlDatabase = wasmoApp.platform.sqlDatabaseFactory.get()
     sqlDatabase.createKeyValueTable()
 
     sqlDatabase.putKeyValue("s1e1", "casino")
@@ -42,12 +43,12 @@ class InstalledAppSqlServiceTest {
 
     val installedApp1 = computer.getApp(tester.sampleApps.snake.publishedApp)
     val wasmoApp1 = installedApp1.load() as SnakeApp
-    val sqlDatabase1 = wasmoApp1.platform.sqlService.getOrCreate()
+    val sqlDatabase1 = wasmoApp1.platform.sqlDatabaseFactory.get()
     sqlDatabase1.createKeyValueTable()
 
     val installedApp2 = computer.getApp(tester.sampleApps.music.publishedApp)
     val wasmoApp2 = installedApp2.load() as MusicApp
-    val sqlDatabase2 = wasmoApp2.platform.sqlService.getOrCreate()
+    val sqlDatabase2 = wasmoApp2.platform.sqlDatabaseFactory.get()
     sqlDatabase2.createKeyValueTable()
 
     sqlDatabase1.putKeyValue("data", "snake high score")
@@ -64,13 +65,13 @@ class InstalledAppSqlServiceTest {
     val computer1 = client.createComputer()
     val installedApp1 = computer1.getApp(tester.sampleApps.snake.publishedApp)
     val wasmoApp1 = installedApp1.load() as SnakeApp
-    val sqlDatabase1 = wasmoApp1.platform.sqlService.getOrCreate()
+    val sqlDatabase1 = wasmoApp1.platform.sqlDatabaseFactory.get()
     sqlDatabase1.createKeyValueTable()
 
     val computer2 = client.createComputer()
     val installedApp2 = computer2.getApp(tester.sampleApps.snake.publishedApp)
     val wasmoApp2 = installedApp2.load() as SnakeApp
-    val sqlDatabase2 = wasmoApp2.platform.sqlService.getOrCreate()
+    val sqlDatabase2 = wasmoApp2.platform.sqlDatabaseFactory.get()
     sqlDatabase2.createKeyValueTable()
 
     sqlDatabase1.putKeyValue("data", "snake high score on computer 1 is 500")

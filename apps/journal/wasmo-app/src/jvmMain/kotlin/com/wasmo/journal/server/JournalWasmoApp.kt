@@ -10,6 +10,7 @@ import com.wasmo.journal.server.publishing.SiteStore
 import okio.Closeable
 import wasmo.app.Platform
 import wasmo.app.WasmoApp
+import wasmo.sql.get
 import wasmox.sqldelight.driver
 
 class JournalWasmoApp(
@@ -49,7 +50,7 @@ class JournalWasmoApp(
       val clock = platform.clock
       val journalDb = JournalDbService(
         clock = clock,
-        driver = platform.sqlService.getOrCreate().driver(),
+        driver = platform.sqlDatabaseFactory.get().driver(),
       )
       val attachmentStore = AttachmentStore(
         objectStore = platform.objectStore,

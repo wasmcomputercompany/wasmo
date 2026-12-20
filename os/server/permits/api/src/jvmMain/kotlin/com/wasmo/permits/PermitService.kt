@@ -3,7 +3,7 @@ package com.wasmo.permits
 import com.wasmo.identifiers.PermitType
 import kotlin.time.Duration
 import kotlin.time.Instant
-import wasmo.sql.SqlConnection
+import wit.wasmo.sql.v0_1_0.SqlConnection
 
 interface PermitService {
   // TODO: Make this return a Permit? so we can permit.release() rather than having to repeat

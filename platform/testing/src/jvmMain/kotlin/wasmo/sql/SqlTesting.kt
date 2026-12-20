@@ -8,15 +8,17 @@ import com.wasmo.sql.WasmoPostgresqlConfig
 import com.wasmo.sql.asSqlDatabase
 import dev.wasmo.brevity.testing.TestHostThread
 import kotlinx.coroutines.test.TestScope
+import wit.wasmo.sql.v0_1_0.SqlDatabase
+import wit.wasmo.sql.v0_1_0.SqlDatabaseFactory
 
-class FakeSqlService(
+class FakeSqlDatabaseFactory(
   val databaseName: String,
   val testScope: TestScope,
-) : SqlService {
-  /** Cached instance so [getOrCreate] is idempotent. */
+) : SqlDatabaseFactory, AutoCloseable {
+  /** Cached instance so [get] is idempotent. */
   private var sqlDatabase: SqlDatabase? = null
 
-  override suspend fun getOrCreate(name: String): SqlDatabase {
+  override suspend fun get(name: String): SqlDatabase {
     require(name.isEmpty()) { "unexpected database name: $name" }
 
     val existing = sqlDatabase

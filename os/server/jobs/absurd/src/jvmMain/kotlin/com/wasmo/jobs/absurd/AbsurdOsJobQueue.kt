@@ -13,8 +13,8 @@ import io.vertx.core.VertxException
 import java.util.concurrent.RejectedExecutionException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import wasmo.sql.SqlConnection
 import wasmox.sql.SqlTransaction
+import wit.wasmo.sql.v0_1_0.SqlConnection
 
 /**
  * Bridge Wasmo's opinionated job queue API to Absurd's slightly-differently-opinionated task queue

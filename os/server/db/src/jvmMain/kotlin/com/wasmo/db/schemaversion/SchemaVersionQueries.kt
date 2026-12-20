@@ -2,13 +2,14 @@ package com.wasmo.db.schemaversion
 
 import com.wasmo.db.schemaVersionId
 import okio.ByteString
-import wasmo.sql.SqlConnection
 import wasmo.sql.bytes
+import wasmo.sql.execute
 import wasmo.sql.get
 import wasmo.sql.s64
 import wasmo.sql.sql
 import wasmox.sql.SqlTransaction
 import wasmox.sql.single
+import wit.wasmo.sql.v0_1_0.SqlConnection
 import wit.wasmo.sql.v0_1_0.SqlRow
 
 // id (primary key) of the one and only row that's ever in the table

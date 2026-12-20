@@ -1,7 +1,8 @@
 package com.wasmo.sql
 
 import com.wasmo.identifiers.Secret
-import wasmo.sql.SqlConnection
+import wasmo.sql.execute
+import wit.wasmo.sql.v0_1_0.SqlConnection
 
 context(connection: SqlConnection)
 internal suspend fun createBareAppUser(

@@ -8,13 +8,13 @@ import com.wasmo.identifiers.PasswordDigest
 import com.wasmo.identifiers.PasswordDigestId
 import kotlin.time.Clock
 import kotlinx.serialization.json.Json
-import wasmo.sql.SqlConnection
 import wasmo.sql.get
 import wasmo.sql.instant
 import wasmo.sql.sql
 import wasmo.sql.string
 import wasmox.sql.single
 import wasmox.sql.singleOrNull
+import wit.wasmo.sql.v0_1_0.SqlConnection
 
 context(connection: SqlConnection)
 suspend fun findPasswordDigestForAccount(accountId: AccountId): DbPasswordDigest? {
