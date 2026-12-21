@@ -40,6 +40,9 @@ class RealWasmoHost(
   override val environment: Environment,
   override val systemClock: SystemClock,
   override val monotonicClock: MonotonicClock,
+  override val random: Random,
+  override val insecure: Insecure,
+  override val insecureSeed: InsecureSeed,
   @ForInstalledApp override val httpService: HttpService,
   @ForInstalledApp override val objectStore: ObjectStore,
   @ForInstalledApp override val transferService: TransferService,
@@ -52,13 +55,6 @@ class RealWasmoHost(
     get() = wasiService.stdout(scope, System.out.sink())
   override val stdin: Stdin
     get() = wasiService.stdin(scope)
-
-  override val insecureSeed: InsecureSeed
-    get() = TODO("Not yet implemented")
-  override val insecure: Insecure
-    get() = TODO("Not yet implemented")
-  override val random: Random
-    get() = TODO("Not yet implemented")
 
   override val cliTypes = object : CliTypes {}
   override val contentTypeTypes = object : ContentTypeTypes {}
