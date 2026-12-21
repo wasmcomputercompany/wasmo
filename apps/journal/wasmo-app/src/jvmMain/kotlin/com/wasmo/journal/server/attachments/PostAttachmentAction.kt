@@ -2,11 +2,11 @@ package com.wasmo.journal.server.attachments
 
 import com.wasmo.journal.db.JournalDb
 import com.wasmo.journal.server.publishing.PublishTracker
-import kotlin.time.Clock
 import okio.ByteString
 import okio.ByteString.Companion.encodeUtf8
 import wasmo.http.HttpResponse
 import wasmo.http.contentType
+import wit.wasi.clocks.v0_3_0.SystemClock
 import wit.wasmo.http.v0_1_0.HttpRequest
 import wit.wasmo.http.v0_1_0.HttpResponse
 
@@ -16,7 +16,7 @@ import wit.wasmo.http.v0_1_0.HttpResponse
  * ```
  */
 class PostAttachmentAction(
-  private val clock: Clock,
+  private val clock: SystemClock,
   private val attachmentStore: AttachmentStore,
   private val journalDb: JournalDb,
   private val publishTracker: PublishTracker,

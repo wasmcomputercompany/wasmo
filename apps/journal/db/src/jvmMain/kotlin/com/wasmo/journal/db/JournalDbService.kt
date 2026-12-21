@@ -5,11 +5,11 @@ import app.cash.sqldelight.EnumColumnAdapter
 import app.cash.sqldelight.db.SqlDriver
 import com.wasmo.journal.api.Visibility
 import java.io.Closeable
-import kotlin.time.Clock
 import kotlin.time.Instant
+import wit.wasi.clocks.v0_3_0.SystemClock
 
 class JournalDbService(
-  private val clock: Clock,
+  private val clock: SystemClock,
   private val driver: SqlDriver,
 ) : JournalDb by JournalDb.Companion(
   driver,

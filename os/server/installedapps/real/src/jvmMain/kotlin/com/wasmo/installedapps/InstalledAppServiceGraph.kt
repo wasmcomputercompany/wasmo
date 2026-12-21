@@ -9,19 +9,13 @@ import com.wasmo.identifiers.InstalledAppId
 import com.wasmo.identifiers.InstalledAppScope
 import com.wasmo.identifiers.WasmoFileAddress
 import com.wasmo.transfers.RealTransferService
-import com.wasmo.wasi.cli.WasiCliService
 import dev.wasmo.brevity.HostThread
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.GraphExtension
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
-import okio.sink
-import wasmo.app.Platform
 import wasmo.objectstore.ScopedObjectStore
-import wit.wasi.cli.v0_3_0.Environment
-import wit.wasi.clocks.v0_3_0.MonotonicClock
-import wit.wasi.clocks.v0_3_0.SystemClock
 import wit.wasmo.http.v0_1_0.HttpService
 import wit.wasmo.jobs.v0_1_0.JobQueueFactory
 import wit.wasmo.objectstore.v0_1_0.ObjectStore
@@ -79,25 +73,8 @@ interface InstalledAppServiceGraph {
   fun bindInstalledAppHttpService(real: RealInstalledAppHttpService): InstalledAppHttpService
 
   @Binds
-  fun bindPlatform(real: RealPlatform): Platform
-
-  @Provides
   @ForInstalledApp
-  @SingleIn(InstalledAppScope::class)
-  fun provideWasmoHost(
-    @ForInstalledApp scope: CoroutineScope,
-    wasiService: WasiCliService,
-    environment: Environment,
-    systemClock: SystemClock,
-    monotonicClock: MonotonicClock,
-  ): Wasmo.Host = RealWasmoHost(
-    stderr = wasiService.stderr(scope, System.err.sink()),
-    stdout = wasiService.stdout(scope, System.out.sink()),
-    stdin = wasiService.stdin(scope),
-    environment = environment,
-    systemClock = systemClock,
-    monotonicClock = monotonicClock,
-  )
+  fun provideWasmoHost(real: RealWasmoHost): Wasmo.Host
 
   @Binds
   @ForInstalledApp

@@ -1,12 +1,11 @@
 package com.wasmo.wasm
 
 import com.wasmo.identifiers.AppSlug
-import wasmo.app.Platform
-import wasmo.app.WasmoApp
+import wit.wasmo.platform.v0_1_0.Wasmo
 
 interface AppLoader {
   suspend fun load(
-    platform: Platform,
+    host: Wasmo.Host,
     appSlug: AppSlug,
-  ): WasmoApp?
+  ): Wasmo.Guest?
 }

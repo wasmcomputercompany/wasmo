@@ -8,17 +8,17 @@ import com.wasmo.journal.server.publishing.SitePublisher
 import com.wasmo.journal.server.publishing.SiteRenderer
 import com.wasmo.journal.server.publishing.SiteStore
 import okio.Closeable
-import wasmo.app.Platform
-import wasmo.app.WasmoApp
+import wasmo.app.WasmoAppFactory
 import wasmo.sql.get
 import wasmox.sqldelight.driver
+import wit.wasmo.platform.v0_1_0.Wasmo
 
 class JournalWasmoApp(
   private val journalDb: JournalDbService,
   private val publishTracker: PublishTracker,
   override val httpService: JournalHttpService,
   override val jobHandlerFactory: JournalJobHandlerFactory,
-) : Closeable, WasmoApp() {
+) : Closeable, Wasmo.Guest {
   override suspend fun afterInstall(
     oldVersion: Long,
     newVersion: Long,
@@ -45,18 +45,18 @@ class JournalWasmoApp(
 
   class Factory(
     private val prettyPrint: Boolean = false,
-  ) : WasmoApp.Factory {
-    override suspend fun create(platform: Platform): JournalWasmoApp {
-      val clock = platform.clock
+  ) : WasmoAppFactory {
+    override suspend fun create(host: Wasmo.Host): JournalWasmoApp {
+      val clock = host.systemClock
       val journalDb = JournalDbService(
         clock = clock,
-        driver = platform.sqlDatabaseFactory.get().driver(),
+        driver = host.sqlDatabaseFactory.get().driver(),
       )
       val attachmentStore = AttachmentStore(
-        objectStore = platform.objectStore,
+        objectStore = host.objectStore,
       )
       val siteStore = SiteStore(
-        objectStore = platform.objectStore,
+        objectStore = host.objectStore,
         attachmentStore = attachmentStore,
       )
       val publishTracker = PublishTracker(
@@ -75,7 +75,7 @@ class JournalWasmoApp(
         clock = clock,
         attachmentStore = attachmentStore,
         journalDb = journalDb,
-        publishSiteJobQueue = platform.jobQueueFactory.get(SitePublisher.QueueName),
+        publishSiteJobQueue = host.jobQueueFactory.get(SitePublisher.QueueName),
         publishTracker = publishTracker,
       )
       val jobHandlerFactory = JournalJobHandlerFactory(

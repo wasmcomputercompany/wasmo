@@ -7,8 +7,8 @@ import com.wasmo.journal.api.SaveEntryResponse
 import com.wasmo.journal.api.Visibility
 import com.wasmo.journal.db.JournalDb
 import com.wasmo.journal.server.publishing.PublishTracker
-import kotlin.time.Clock
 import wasmo.sql.SqlException
+import wit.wasi.clocks.v0_3_0.SystemClock
 
 /**
  * ```
@@ -16,7 +16,7 @@ import wasmo.sql.SqlException
  * ```
  */
 class SaveEntryAction(
-  private val clock: Clock,
+  private val clock: SystemClock,
   private val journalDb: JournalDb,
   private val publishTracker: PublishTracker,
 ) {

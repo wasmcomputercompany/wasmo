@@ -29,7 +29,7 @@ import okhttp3.Call
 import okhttp3.Dns
 import okhttp3.OkHttpClient
 import okio.FileSystem
-import wasmo.app.WasmoApp
+import wasmo.app.WasmoAppFactory
 import wit.wasmo.http.v0_1_0.HttpService
 
 @BindingContainer
@@ -83,7 +83,7 @@ abstract class ServiceBindings {
 
     @Provides
     @SingleIn(OsScope::class)
-    fun provideWasmoAppFactories(): Map<AppSlug, WasmoApp.Factory> = mapOf(
+    fun provideWasmoAppFactories(): Map<AppSlug, WasmoAppFactory> = mapOf(
       AppSlug("journal") to JournalWasmoApp.Factory(),
     )
 

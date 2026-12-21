@@ -4,21 +4,21 @@ import com.wasmo.identifiers.AppSlug
 import com.wasmo.identifiers.OsScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import wasmo.app.Platform
-import wasmo.app.WasmoApp
+import wasmo.app.WasmoAppFactory
+import wit.wasmo.platform.v0_1_0.Wasmo
 
 /**
- * This app loader requires the `WamsoApp.Factory` instance is callable in-process.
+ * This app loader requires the [WamsoAppFactory] instance is callable in-process.
  */
 @Inject
 @SingleIn(OsScope::class)
 class JvmAppLoader(
-  private val factories: Map<AppSlug, WasmoApp.Factory>,
+  private val factories: Map<AppSlug, WasmoAppFactory>,
 ) : AppLoader {
   override suspend fun load(
-    platform: Platform,
+    host: Wasmo.Host,
     appSlug: AppSlug,
-  ): WasmoApp? {
-    return factories[appSlug]?.create(platform)
+  ): Wasmo.Guest? {
+    return factories[appSlug]?.create(host)
   }
 }
