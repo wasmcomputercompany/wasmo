@@ -36,6 +36,7 @@ import com.wasmo.sql.WasmoPostgresqlConfig
 import com.wasmo.usernames.UsernameBindings
 import com.wasmo.wasi.cli.WasiCliBindings
 import com.wasmo.wasi.clocks.WasiClockBindings
+import com.wasmo.wasi.random.WasiRandomBindings
 import com.wasmo.website.WebsiteBindings
 import com.wasmo.wiring.ObjectStoreBindings
 import com.wasmo.wiring.ServiceBindings
@@ -70,6 +71,7 @@ import wit.wasmo.sql.v0_1_0.SqlDatabase
     UsernameBindings::class,
     WasiCliBindings::class,
     WasiClockBindings::class,
+    WasiRandomBindings::class,
     WebsiteBindings::class,
   ],
 )
