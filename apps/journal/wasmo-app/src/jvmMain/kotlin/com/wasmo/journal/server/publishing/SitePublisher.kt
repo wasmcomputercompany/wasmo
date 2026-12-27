@@ -8,7 +8,7 @@ import com.wasmo.journal.db.JournalDb
 import okio.Buffer
 import wit.wasi.clocks.v0_3_0.SystemClock
 import wit.wasmo.jobs.v0_1_0.Job
-import wit.wasmo.jobs.v0_1_0.JobHandler
+import wit.wasmo.jobs.v0_1_0.JobHandlerFactory.JobHandler
 
 class SitePublisher(
   private val clock: SystemClock,

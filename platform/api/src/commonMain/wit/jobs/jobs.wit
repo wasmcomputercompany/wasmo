@@ -19,11 +19,6 @@ interface types {
     retry-after: option<duration>,
   }
 
-  @since(version = 0.1.0)
-  resource job-handler {
-    handle: async func(job: job) -> result<_, job-error>;
-  }
-
   /// Enqueues a job to be executed either immediately (if `executeAt` is null), or at the specified
   /// time.
   ///
@@ -56,7 +51,12 @@ interface job-queue-factory {
 
 @since(version = 0.1.0)
 interface job-handler-factory {
-  use types.{job-handler};
+  use types.{job, job-error};
+
+  @since(version = 0.1.0)
+  resource job-handler {
+    handle: async func(job: job) -> result<_, job-error>;
+  }
 
   @since(version = 0.1.0)
   get: func(

@@ -4,8 +4,8 @@ import com.wasmo.events.EventListener
 import com.wasmo.identifiers.AppSlug
 import com.wasmo.testing.events.HandleJobEvent
 import wit.wasmo.jobs.v0_1_0.Job
-import wit.wasmo.jobs.v0_1_0.JobHandler
 import wit.wasmo.jobs.v0_1_0.JobHandlerFactory
+import wit.wasmo.jobs.v0_1_0.JobHandlerFactory.JobHandler
 
 /**
  * This just emits an event when a job is enqueued.
