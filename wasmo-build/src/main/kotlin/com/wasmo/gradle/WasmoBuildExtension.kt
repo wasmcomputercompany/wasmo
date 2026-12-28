@@ -11,6 +11,10 @@ interface WasmoBuildExtension {
     library(jvm = true, js = true)
   }
 
+  fun libraryJvmJsWasm() {
+    library(jvm = true, js = true, wasm = true)
+  }
+
   fun libraryJvmWasm() {
     library(jvm = true, wasm = true)
   }
