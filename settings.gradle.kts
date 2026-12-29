@@ -14,6 +14,13 @@ pluginManagement {
     }
     mavenCentral()
     gradlePluginPortal()
+    // Allow sqldelight snapshot releases.
+    maven("https://central.sonatype.com/repository/maven-snapshots/") {
+      mavenContent {
+        includeGroup("app.cash.sqldelight")
+        snapshotsOnly()
+      }
+    }
   }
 }
 
@@ -27,6 +34,13 @@ dependencyResolutionManagement {
       }
     }
     mavenCentral()
+    // Allow sqldelight snapshot releases.
+    maven("https://central.sonatype.com/repository/maven-snapshots/") {
+      mavenContent {
+        includeGroup("app.cash.sqldelight")
+        snapshotsOnly()
+      }
+    }
   }
 }
 
