@@ -2,15 +2,14 @@ package wasmo.http
 
 import dev.eav.tomlkt.Toml
 import kotlinx.serialization.encodeToString
-import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okio.ByteString.Companion.encodeUtf8
 import wit.wasmo.http.v0_1_0.Header
-import wit.wasmo.http.v0_1_0.HttpRequest
 import wit.wasmo.http.v0_1_0.HttpResponse
 
-val HttpRequest.httpUrl: HttpUrl
-  get() = url.value.toHttpUrl()
+actual typealias HttpUrl = okhttp3.HttpUrl
+
+actual fun String.toHttpUrl(): HttpUrl = toHttpUrl()
 
 inline fun <reified T> HttpResponse(
   toml: Toml,

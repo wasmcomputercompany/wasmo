@@ -3,6 +3,7 @@ package wasmo.http
 import okio.ByteString
 import wit.wasmo.http.v0_1_0.ErrorCode
 import wit.wasmo.http.v0_1_0.Header
+import wit.wasmo.http.v0_1_0.HttpRequest
 import wit.wasmo.http.v0_1_0.HttpRequest as WitHttpRequest
 import wit.wasmo.http.v0_1_0.HttpResponse as WitHttpResponse
 import wit.wasmo.http.v0_1_0.Url
@@ -42,3 +43,14 @@ val WitHttpResponse.isSuccessful: Boolean
 
 val WitHttpResponse.contentType: String?
   get() = headers.firstOrNull { it.name.equals(other = "content-type", ignoreCase = true) }?.value
+
+expect class HttpUrl {
+  val scheme: String
+  val host: String
+  val encodedPath: String
+}
+
+val HttpRequest.httpUrl: HttpUrl
+  get() = url.value.toHttpUrl()
+
+expect fun String.toHttpUrl(): HttpUrl

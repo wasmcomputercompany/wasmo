@@ -5,7 +5,7 @@ plugins {
 }
 
 wasmoBuild {
-  libraryJvmJs()
+  libraryJvmJsWasm()
 }
 
 kotlin {

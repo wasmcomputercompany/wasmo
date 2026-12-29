@@ -4,8 +4,8 @@ import app.cash.sqldelight.ColumnAdapter
 import app.cash.sqldelight.EnumColumnAdapter
 import app.cash.sqldelight.db.SqlDriver
 import com.wasmo.journal.api.Visibility
-import java.io.Closeable
 import kotlin.time.Instant
+import okio.Closeable
 import wit.wasi.clocks.v0_3_0.SystemClock
 
 class JournalDbService(
@@ -16,7 +16,7 @@ class JournalDbService(
   AttachmentAdapter,
   EntryAdapter,
   PublishStateAdapter,
-), Closeable by driver {
+), Closeable {
 
   suspend fun migrate(oldVersion: Long, newVersion: Long) {
     require(newVersion == JournalDb.Schema.version)
@@ -55,5 +55,9 @@ class JournalDbService(
       publish_needed_atAdapter = InstantAdapter,
       last_published_atAdapter = InstantAdapter,
     )
+  }
+
+  override fun close() {
+    driver.close()
   }
 }
