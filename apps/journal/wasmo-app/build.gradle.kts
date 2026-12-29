@@ -5,7 +5,7 @@ plugins {
 }
 
 wasmoBuild {
-  libraryJvm()
+  libraryJvmWasm()
   consumeJsResources("static/journal/assets")
 }
 
@@ -41,11 +41,15 @@ kotlin {
     }
     val commonTest by getting {
       dependencies {
+        implementation(libs.kotlinx.coroutines.test)
+      }
+    }
+    val jvmTest by getting {
+      dependencies {
         implementation(libs.brevity.testing)
         implementation(libs.burst.coroutines)
         implementation(libs.commons.dbcp2)
         implementation(libs.kotlinx.coroutines.reactive)
-        implementation(libs.kotlinx.coroutines.test)
         implementation(projects.platform.testing)
         implementation(projects.os.server.sql.api)
         implementation(projects.os.server.sql.real)
