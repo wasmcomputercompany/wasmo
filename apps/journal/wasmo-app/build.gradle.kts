@@ -15,10 +15,15 @@ val journalDotWasmo = wasmoBuild.createWasmoFileTask("journal")
     // server artifact, which it doesn't need.
     configure {
       dependsOn("copyJsResources")
+      dependsOn("compileDevelopmentExecutableKotlinWasmWasi")
     }
   }
 
 kotlin {
+  wasmWasi {
+    binaries.executable()
+  }
+
   sourceSets {
     val commonMain by getting {
       dependencies {
@@ -31,13 +36,13 @@ kotlin {
         implementation(projects.platform.api)
         implementation(projects.support.okioHtml)
         implementation(projects.wasmox.wasmoxSqldelight)
-        resources.srcDir(journalDotWasmo)
       }
     }
     val jvmMain by getting {
       dependencies {
         implementation(libs.okhttp)
       }
+      resources.srcDir(journalDotWasmo)
     }
     val commonTest by getting {
       dependencies {
