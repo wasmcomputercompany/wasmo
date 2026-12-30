@@ -5,7 +5,7 @@ plugins {
 }
 
 wasmoBuild {
-  libraryJvm()
+  libraryJvmWasm()
   consumeJsResources("static/journal/assets")
 }
 
@@ -20,32 +20,36 @@ val journalDotWasmo = wasmoBuild.createWasmoFileTask("journal")
 
 kotlin {
   sourceSets {
-    val jvmMain by getting {
+    val commonMain by getting {
       dependencies {
         implementation(libs.brevity)
-        implementation(libs.brevity.testing)
-        implementation(libs.kotlinx.coroutines.core)
         implementation(libs.kotlinx.html)
         implementation(libs.kotlinx.serialization.json)
-        implementation(libs.okhttp)
         implementation(libs.okio)
-        implementation(libs.sqldelight.async.extensions)
-        implementation(libs.vertx.postgresql)
         implementation(projects.apps.journal.api)
         implementation(projects.apps.journal.db)
-        implementation(projects.support.tokens)
         implementation(projects.platform.api)
         implementation(projects.support.okioHtml)
         implementation(projects.wasmox.wasmoxSqldelight)
         resources.srcDir(journalDotWasmo)
       }
     }
+    val jvmMain by getting {
+      dependencies {
+        implementation(libs.okhttp)
+      }
+    }
+    val commonTest by getting {
+      dependencies {
+        implementation(libs.kotlinx.coroutines.test)
+      }
+    }
     val jvmTest by getting {
       dependencies {
+        implementation(libs.brevity.testing)
         implementation(libs.burst.coroutines)
         implementation(libs.commons.dbcp2)
         implementation(libs.kotlinx.coroutines.reactive)
-        implementation(libs.kotlinx.coroutines.test)
         implementation(projects.platform.testing)
         implementation(projects.os.server.sql.api)
         implementation(projects.os.server.sql.real)
