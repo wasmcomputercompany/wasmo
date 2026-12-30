@@ -30,6 +30,7 @@ kotlin {
         implementation(libs.kotlinx.coroutines.test)
         implementation(projects.os.server.testing)
         implementation(projects.platform.testing)
+        runtimeOnly(projects.apps.journal.wasmoApp)
       }
     }
   }

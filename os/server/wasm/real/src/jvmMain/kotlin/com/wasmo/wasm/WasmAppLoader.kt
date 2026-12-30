@@ -26,7 +26,8 @@ class WasmAppLoader(
     host: Wasmo.Host,
     appSlug: AppSlug,
   ): Wasmo.Guest? {
-    val path = "/Volumes/Development/wasmo/apps/journal/wasmo-app/build/compileSync/wasmWasi/main/developmentExecutable/kotlin/wasmo-apps-journal-wasmo-app.wasm".toPath()
+    val wasmoRoot = System.getenv("WASMO_ROOT") ?: error("WASMO_ROOT is not set")
+    val path = "$wasmoRoot/apps/journal/wasmo-app/build/compileSync/wasmWasi/main/developmentExecutable/kotlin/wasmo-apps-journal-wasmo-app.wasm".toPath()
     val wasiP1 = FakeWasiP1()
     val wasiP1World = wasiP1World { wasiP1 }
     val wasmoWorld = Wasmo.World { host }
