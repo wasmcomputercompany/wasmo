@@ -18,7 +18,7 @@ class WasmAppLoaderTest {
       TestHostThread(),
     )
     val sqlDatabaseFactory = FakeSqlDatabaseFactory(
-      databaseName = "journal_test",
+      databaseName = "wal_journal_test", // WasmAppLoaderJournalTest
       testScope = this,
     )
     val platform = FakePlatform(
