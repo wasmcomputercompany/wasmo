@@ -9,12 +9,14 @@ import com.wasmo.identifiers.InstalledAppId
 import com.wasmo.identifiers.InstalledAppScope
 import com.wasmo.identifiers.WasmoFileAddress
 import com.wasmo.transfers.RealTransferService
+import com.wasmo.wasi.cli.AppStdio
 import dev.wasmo.brevity.HostThread
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.GraphExtension
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
+import okio.sink
 import wasmo.objectstore.ScopedObjectStore
 import wit.wasmo.http.v0_1_0.HttpService
 import wit.wasmo.jobs.v0_1_0.JobQueueFactory
@@ -39,6 +41,13 @@ interface InstalledAppServiceGraph {
   ): ObjectStore = ScopedObjectStore(
     delegate = objectStore,
     prefix = "$computerSlug/$appSlug/",
+  )
+
+  @Provides
+  @SingleIn(InstalledAppScope::class)
+  fun provideStdio(): AppStdio = AppStdio(
+    stdout = System.out.sink(),
+    stderr = System.err.sink(),
   )
 
   @Provides
