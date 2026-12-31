@@ -1,6 +1,8 @@
 package com.wasmo.wasi.clocks
 
+import com.wasmo.identifiers.InstalledAppScope
 import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.TimeSource
 import kotlinx.coroutines.delay
@@ -9,6 +11,7 @@ import wit.wasi.clocks.v0_3_0.MonotonicClock
 import wit.wasi.clocks.v0_3_0.MonotonicClock.Mark
 
 @Inject
+@SingleIn(InstalledAppScope::class) // To avoid leaking server uptime.
 class WasmoMonotonicClock(
   timeSource: TimeSource,
 ) : MonotonicClock {

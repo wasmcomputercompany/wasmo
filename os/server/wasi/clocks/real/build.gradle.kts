@@ -14,6 +14,7 @@ kotlin {
       dependencies {
         implementation(libs.brevity)
         implementation(libs.kotlinx.coroutines.core)
+        implementation(projects.os.server.identifiers)
         implementation(projects.platform.api)
       }
     }

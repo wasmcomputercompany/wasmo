@@ -2,11 +2,8 @@ package com.wasmo.installedapps
 
 import com.wasmo.identifiers.ForInstalledApp
 import com.wasmo.identifiers.InstalledAppScope
-import com.wasmo.wasi.cli.WasiCliService
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import kotlinx.coroutines.CoroutineScope
-import okio.sink
 import wit.wasi.cli.v0_3_0.Environment
 import wit.wasi.cli.v0_3_0.Stderr
 import wit.wasi.cli.v0_3_0.Stdin
@@ -35,8 +32,9 @@ import wit.wasmo.uuid.v0_1_0.Types as UuidTypes
 @Inject
 @SingleIn(InstalledAppScope::class)
 class RealWasmoHost(
-  @ForInstalledApp private val scope: CoroutineScope,
-  private val wasiService: WasiCliService,
+  override val stderr: Stderr,
+  override val stdout: Stdout,
+  override val stdin: Stdin,
   override val environment: Environment,
   override val systemClock: SystemClock,
   override val monotonicClock: MonotonicClock,
@@ -49,13 +47,6 @@ class RealWasmoHost(
   @ForInstalledApp override val sqlDatabaseFactory: SqlDatabaseFactory,
   @ForInstalledApp override val jobQueueFactory: JobQueueFactory,
 ) : Wasmo.Host {
-  override val stderr: Stderr
-    get() = wasiService.stderr(scope, System.err.sink())
-  override val stdout: Stdout
-    get() = wasiService.stdout(scope, System.out.sink())
-  override val stdin: Stdin
-    get() = wasiService.stdin(scope)
-
   override val cliTypes = object : CliTypes {}
   override val contentTypeTypes = object : ContentTypeTypes {}
   override val httpTypes = object : HttpTypes {}

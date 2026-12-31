@@ -15,6 +15,7 @@ kotlin {
         implementation(libs.brevity)
         implementation(libs.kotlinx.coroutines.core)
         implementation(libs.okio)
+        implementation(projects.os.server.identifiers)
         implementation(projects.os.server.wasi.cli.api)
         implementation(projects.platform.api)
       }
