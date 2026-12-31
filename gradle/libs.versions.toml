@@ -36,6 +36,7 @@ assertk = { module = "com.willowtreeapps.assertk:assertk", version.ref = "assert
 bouncycastle = { module = "org.bouncycastle:bcprov-jdk18on", version.ref="bouncycastle" }
 brevity = { module = "dev.wasmo.brevity:brevity", version.ref = "brevity" }
 brevity-testing = { module = "dev.wasmo.brevity:brevity-testing", version.ref = "brevity" }
+brevity-wasi-p1 = { module = "dev.wasmo.brevity:brevity-wasi-p1", version.ref = "brevity" }
 burst-coroutines = { module = "app.cash.burst:burst-coroutines", version.ref = "burst" }
 chicory-runtime = { module = "com.dylibso.chicory:runtime", version.ref = "chicory" }
 chicory-wabt = { module = "com.dylibso.chicory:wabt", version.ref = "chicory" }
