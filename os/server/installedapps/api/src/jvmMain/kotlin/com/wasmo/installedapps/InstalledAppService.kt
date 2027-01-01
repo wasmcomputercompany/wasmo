@@ -12,7 +12,7 @@ interface InstalledAppService {
   val httpService: InstalledAppHttpService
   val host: Wasmo.Host
 
-  suspend fun app(): Wasmo.Guest?
+  suspend fun <T> withApp(block: suspend (Wasmo.Guest) -> T): T?
 
   suspend fun homeUrl(): HttpUrl
 

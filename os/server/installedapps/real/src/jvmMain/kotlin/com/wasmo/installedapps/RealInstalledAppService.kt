@@ -9,6 +9,8 @@ import com.wasmo.identifiers.InstalledAppScope
 import com.wasmo.wasm.AppLoader
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import okhttp3.HttpUrl
 import wit.wasmo.platform.v0_1_0.Wasmo
 
@@ -31,9 +33,18 @@ class RealInstalledAppService(
   override val httpService: InstalledAppHttpService
     get() = httpServiceProvider.value
 
-  // TODO: memoize this.
-  override suspend fun app(): Wasmo.Guest? =
-    loader.load(host, slug)
+  // TODO: memoize this properly.
+  private val mutex = Mutex()
+  private var loaded = false
+  private var guest: Wasmo.Guest? = null
+  override suspend fun <T> withApp(block: suspend (Wasmo.Guest) -> T): T? =
+    mutex.withLock {
+      if (!loaded) {
+        guest = loader.load(host, slug)
+        loaded = true
+      }
+      guest?.let { return block(it) }
+    }
 
   override suspend fun homeUrl(): HttpUrl {
     val appManifest = appManifestLoader.load()

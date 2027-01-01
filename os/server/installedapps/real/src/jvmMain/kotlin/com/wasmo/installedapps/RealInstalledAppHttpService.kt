@@ -97,10 +97,11 @@ class RealInstalledAppHttpService(
   }
 
   private suspend fun callHttpService(request: Request): Response<ResponseBody>? {
-    val httpService = installedAppService.app()?.httpService ?: return null
-    val httpResponse = httpService.execute(
-      request = request.toApplicationHttpRequest(),
-    )
+    val httpResponse = installedAppService.withApp {
+      it.httpService.execute(
+        request = request.toApplicationHttpRequest(),
+      )
+    } ?: return null
     return httpResponse.toOsHttpResponse()
   }
 

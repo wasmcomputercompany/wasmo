@@ -25,11 +25,11 @@ class ApplicationJobHandler(
     }
 
     if (installedAppService == null) return
-    val app = installedAppService.app() ?: return
-    val jobHandlerFactory = app.jobHandlerFactory ?: return
-    val jobHandler = jobHandlerFactory.get(job.queueName)
+    installedAppService.withApp {
+      val jobHandler = it.jobHandlerFactory.get(job.queueName)
 
-    // TODO: handle dead letter
-    jobHandler.handle(Job(job.data))
+      // TODO: handle dead letter
+      jobHandler.handle(Job(job.data))
+    }
   }
 }

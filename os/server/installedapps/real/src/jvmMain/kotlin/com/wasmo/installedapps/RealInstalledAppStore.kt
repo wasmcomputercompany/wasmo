@@ -19,6 +19,7 @@ import com.wasmo.identifiers.OsScope
 import dev.wasmo.brevity.ExecutorHostThread
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlinx.coroutines.CoroutineScope
 import wasmo.access.Caller
@@ -31,6 +32,9 @@ class RealInstalledAppStore(
   private val installedAppServiceGraphFactory: InstalledAppServiceGraph.Factory,
   private val appManifestLoaderFactory: RealAppManifestLoaderFactory,
 ) : InstalledAppStore {
+  // TODO: Cache our apps properly. Currently a hack.
+  private val loadedApps = ConcurrentHashMap<InstalledAppId, InstalledAppService>()
+
   context(sqlTransaction: SqlTransaction)
   override suspend fun getHttpServiceAndAccessOrNull(
     client: Client,
@@ -132,7 +136,9 @@ class RealInstalledAppStore(
     computerSlug: ComputerSlug,
     installedApp: DbInstalledApp,
     installedAppRelease: DbInstalledAppRelease?,
-  ): InstalledAppService {
+  ): InstalledAppService = loadedApps.computeIfAbsent(installedApp.id) {
+    // TODO: Should probably also check whether the cache hit app is still the right version...
+
     val appManifestLoader = appManifestLoaderFactory.create(
       installedApp = installedApp,
       installedAppRelease = installedAppRelease,
@@ -147,6 +153,6 @@ class RealInstalledAppStore(
       installedApp = installedApp,
       appManifestLoader = appManifestLoader,
     )
-    return graph.service
+    graph.service
   }
 }
