@@ -1,15 +1,11 @@
 target = 'https://wasmo.com/sdk/1'
 version = 1
+app_wasm = '../build/compileSync/wasmWasi/main/developmentExecutable/kotlin/wasmo-apps-journal-wasmo-app.wasm'
 
 [[external_resource]]
 from = '../../admin-web-app/build/dist/js/productionExecutable'
 to = '/www/assets'
 include = ['**/*.js', '**/*.js.map']
-
-[[external_resource]]
-from = '../build/compileSync/wasmWasi/main/developmentExecutable/kotlin'
-to = '/'
-include = ['**/*.wasm']
 
 [launcher]
 label = 'Journal'
