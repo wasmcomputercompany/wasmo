@@ -15,6 +15,7 @@ import com.wasmo.identifiers.hostnamePatterns
 import com.wasmo.journal.server.JournalWasmoApp
 import com.wasmo.wasm.AppLoader
 import com.wasmo.wasm.JvmAppLoader
+import com.wasmo.wasm.WasmAppLoader
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.Provides
@@ -42,9 +43,6 @@ abstract class ServiceBindings {
 
   @Binds
   abstract fun bindRouteCodecFactory(real: RealRouteCodec.Factory): RouteCodec.Factory
-
-  @Binds
-  abstract fun bindAppLoader(real: JvmAppLoader): AppLoader
 
   companion object {
 
@@ -95,5 +93,10 @@ abstract class ServiceBindings {
     @SingleIn(OsScope::class)
     fun provideHostnamePatterns(deployment: Deployment): HostnamePatterns =
       deployment.hostnamePatterns()
+
+    @Provides
+    @SingleIn(OsScope::class)
+    fun provideAppLoader(jvm: JvmAppLoader, wasm: WasmAppLoader): AppLoader =
+      if (System.getenv("WASMO_ROOT") != null) wasm else jvm
   }
 }

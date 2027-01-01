@@ -26,7 +26,8 @@ class WasmAppLoader : AppLoader {
     appSlug: AppSlug,
     wasiP1: Wasi.Host,
     hostThread: HostThread,
-  ): Wasmo.Guest {
+  ): Wasmo.Guest? {
+    if (appSlug.value != "journal") return null
     val wasmoRoot = System.getenv("WASMO_ROOT") ?: error("WASMO_ROOT is not set")
     val path = "$wasmoRoot/apps/journal/wasmo-app/build/compileSync/wasmWasi/main/developmentExecutable/kotlin/wasmo-apps-journal-wasmo-app.wasm".toPath()
     val wasiP1World = wasiP1World { wasiP1 }
@@ -40,7 +41,7 @@ class WasmAppLoader : AppLoader {
     )
 
     val guest = wasmoWorld.guest
-    guest.afterInstall(0L, 1L)
+    guest.afterInstall(1L, 1L)
     return guest
   }
 }

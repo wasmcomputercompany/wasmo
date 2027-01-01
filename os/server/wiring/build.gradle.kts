@@ -53,6 +53,7 @@ kotlin {
         implementation(projects.os.server.sql.real)
         implementation(projects.os.server.wasm.api)
         implementation(projects.os.server.wasm.jvm)
+        implementation(projects.os.server.wasm.real)
         implementation(projects.os.server.website.real)
         implementation(projects.platform.api)
         implementation(projects.wasmox.wasmoxSql)

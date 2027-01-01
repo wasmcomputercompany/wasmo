@@ -12,6 +12,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
 import wit.wasi.v0_1.Wasi
 import wit.wasmo.platform.v0_1_0.Wasmo
@@ -43,11 +44,13 @@ class RealInstalledAppService(
   private var guest: Wasmo.Guest? = null
   override suspend fun <T> withApp(block: suspend (Wasmo.Guest) -> T): T? =
     mutex.withLock {
-      if (!loaded) {
-        guest = loader.load(host, slug, wasiP1, hostThread)
-        loaded = true
+        withContext(hostThread.dispatcher) {
+        if (!loaded) {
+          guest = loader.load(host, slug, wasiP1, hostThread)
+          loaded = true
+        }
+        guest?.let { block(it) }
       }
-      guest?.let { return block(it) }
     }
 
   override suspend fun homeUrl(): HttpUrl {
