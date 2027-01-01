@@ -43,7 +43,7 @@ class InstalledAppTester private constructor(
 
   suspend fun load(): Wasmo.Guest {
     val installedAppService = installedAppService()
-    return appLoader.load(installedAppService.host, publishedApp.slug)
+    return installedAppService.withApp { it }
       ?: error("failed to load ${installedAppService.slug}")
   }
 

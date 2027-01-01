@@ -71,7 +71,7 @@ class InstallAppJobHandler(
         installedAppRelease = installedAppRelease,
       )
 
-      service.app()?.afterInstall(0L, installedManifest.version)
+      service.withApp { it.afterInstall(0L, installedManifest.version) }
 
       wasmoDb.transaction {
         val rowCount = setRelease(
