@@ -14,6 +14,7 @@ class AppManifestTest {
     val wasmoManifestString = """
       |target = 'https://wasmo.com/sdk/1'
       |version = 35
+      |app_wasm = '../build/recipes-app.wasm'
       |
       |[[external_resource]]
       |from = '../build/dist/js/developmentExecutable'
@@ -34,6 +35,7 @@ class AppManifestTest {
       AppManifest(
         target = "https://wasmo.com/sdk/1",
         version = 35,
+        app_wasm = "../build/recipes-app.wasm",
         external_resource = listOf(
           ExternalResource(
             from = "../build/dist/js/developmentExecutable",

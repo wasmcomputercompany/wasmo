@@ -17,10 +17,11 @@ class CreateWasmoFileTest {
   private val fileSystem = FakeFileSystem()
 
   @Test
-  fun happyPath() {
+  fun `happy path`() {
     val manifest = AppManifest(
       target = "https://wasmo.com/sdk/1",
       version = 35,
+      app_wasm = "../../code/recipes-app.wasm",
       external_resource = listOf(
         ExternalResource(
           from = "../../external-sources",
@@ -29,6 +30,11 @@ class CreateWasmoFileTest {
         ),
       ),
     )
+
+    fileSystem.createDirectories("/code".toPath())
+    fileSystem.write("/code/recipes-app.wasm".toPath()) {
+      writeUtf8("execute me for some wasm fun")
+    }
 
     fileSystem.createDirectories("/external-sources/graphics".toPath())
     fileSystem.write("/external-sources/graphics/logo.png".toPath()) {
@@ -54,12 +60,12 @@ class CreateWasmoFileTest {
         outputFile = "/outputs/music.wasmo".toPath(),
       ).execute()
     }
-
     assertThat(issues).isEmpty()
 
     val output = fileSystem.openZip("/outputs/music.wasmo".toPath())
 
     assertThat(output.listRecursively("/".toPath()).toList()).containsExactly(
+      "/app.wasm".toPath(),
       "/wasmo-manifest.toml".toPath(),
       "/www".toPath(),
       "/www/assets".toPath(),
@@ -76,6 +82,8 @@ class CreateWasmoFileTest {
         |external_resource = [  ]
         """.trimMargin(),
       )
+    assertThat(output.read("/app.wasm".toPath()) { readUtf8() })
+      .isEqualTo("execute me for some wasm fun")
     assertThat(output.read("/www/index.html".toPath()) { readUtf8() })
       .isEqualTo("I am an HTML page")
     assertThat(output.read("/www/assets/graphics/logo.png".toPath()) { readUtf8() })
@@ -83,7 +91,92 @@ class CreateWasmoFileTest {
   }
 
   @Test
-  fun warningWhenExternalResourcesAreAbsent() {
+  fun `default app wasm is copied`() {
+    val manifest = AppManifest(
+      target = "https://wasmo.com/sdk/1",
+      version = 35,
+    )
+
+    fileSystem.createDirectories("/sources/music.wasmo".toPath())
+    fileSystem.write("/sources/music.wasmo/app.wasm".toPath()) {
+      writeUtf8("execute me for some wasm fun")
+    }
+    fileSystem.write("/sources/music.wasmo/wasmo-manifest.toml".toPath()) {
+      writeUtf8(WasmoToml.encodeToString<AppManifest>(manifest))
+    }
+
+    val issues = IssueCollector.collect {
+      CreateWasmoFile(
+        fileSystem = fileSystem,
+        inputDirectory = "/sources/music.wasmo".toPath(),
+        outputFile = "/outputs/music.wasmo".toPath(),
+      ).execute()
+    }
+    assertThat(issues).isEmpty()
+
+    val output = fileSystem.openZip("/outputs/music.wasmo".toPath())
+    assertThat(output.read("/app.wasm".toPath()) { readUtf8() })
+      .isEqualTo("execute me for some wasm fun")
+  }
+
+  @Test
+  fun `default app wasm is absent`() {
+    val manifest = AppManifest(
+      target = "https://wasmo.com/sdk/1",
+      version = 35,
+    )
+
+    fileSystem.createDirectories("/sources/music.wasmo".toPath())
+    fileSystem.write("/sources/music.wasmo/wasmo-manifest.toml".toPath()) {
+      writeUtf8(WasmoToml.encodeToString<AppManifest>(manifest))
+    }
+
+    val issues = IssueCollector.collect {
+      CreateWasmoFile(
+        fileSystem = fileSystem,
+        inputDirectory = "/sources/music.wasmo".toPath(),
+        outputFile = "/outputs/music.wasmo".toPath(),
+      ).execute()
+    }
+    assertThat(issues).isEmpty()
+
+    val output = fileSystem.openZip("/outputs/music.wasmo".toPath())
+    assertThat(output.listRecursively("/".toPath()).toList()).containsExactly(
+      "/wasmo-manifest.toml".toPath(),
+    )
+  }
+
+  @Test
+  fun `app wasm specified but absent`() {
+    val manifest = AppManifest(
+      target = "https://wasmo.com/sdk/1",
+      version = 35,
+      app_wasm = "../../code/recipes-app.wasm",
+    )
+
+    fileSystem.createDirectories("/sources/music.wasmo".toPath())
+    fileSystem.write("/sources/music.wasmo/wasmo-manifest.toml".toPath()) {
+      writeUtf8(WasmoToml.encodeToString<AppManifest>(manifest))
+    }
+
+    val issues = IssueCollector.collect {
+      CreateWasmoFile(
+        fileSystem = fileSystem,
+        inputDirectory = "/sources/music.wasmo".toPath(),
+        outputFile = "/outputs/music.wasmo".toPath(),
+      ).execute()
+    }
+    assertThat(issues).containsExactly(
+      Issue(
+        message = "App wasm file not found",
+        path = "/code/recipes-app.wasm",
+        severity = Severity.Fatal,
+      ),
+    )
+  }
+
+  @Test
+  fun `warning when external resources are empty`() {
     val manifest = AppManifest(
       target = "https://wasmo.com/sdk/1",
       version = 35,
@@ -108,7 +201,6 @@ class CreateWasmoFileTest {
         outputFile = "/outputs/music.wasmo".toPath(),
       ).execute()
     }
-
     assertThat(issues).containsExactly(
       Issue(
         message = "No files found",
@@ -118,7 +210,6 @@ class CreateWasmoFileTest {
     )
 
     val output = fileSystem.openZip("/outputs/music.wasmo".toPath())
-
     assertThat(output.listRecursively("/".toPath()).toList()).containsExactly(
       "/wasmo-manifest.toml".toPath(),
     )

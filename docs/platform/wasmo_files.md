@@ -43,7 +43,6 @@ This is a sample:
 ```toml
 target = 'https://wasmo.com/sdk/1'
 version = 35
-base_url = 'https://example.com/recipes/v35/'
 
 [[external_resource]]
 from = '../build/dist/js/developmentExecutable'
@@ -55,7 +54,7 @@ label = 'Recipes'
 maskable_icon_path = '/static/launcher-icon.svg'
 ```
 
-We'll tour manifest's data, starting with the smallest possible manifest:
+We'll tour the manifest's data, starting with the smallest possible manifest:
 
 ```toml
 target = 'https://wasmo.com/sdk/1'
@@ -73,6 +72,20 @@ function is called with the previous and new version, which may be useful to tri
 
 This app doesn't do anything and returns HTTP 404 on all calls. Useful apps include executable code
 (`app.wasm`), static resources, or both.
+
+#### `app_wasm` (Optional)
+
+```toml
+app_wasm = '../build/compileSync/wasmWasi/main/developmentExecutable/kotlin/recipes-app.wasm'
+```
+
+This is only used in dev mode.
+
+The default location of the application executable is `app.wasm`. Use this option to specify an
+alternative path.
+
+When the Wasmo CLI packages a directory into a `.wasmo` archive, it will copy the executable into
+the archive (and omit the `app_wasm` setting).
 
 
 ### `external_resource` (Array)
@@ -95,16 +108,16 @@ When the Wasmo CLI packages a directory into a `.wasmo` archive, it will copy ex
 into the archive (and omit the `[[external_resource]]` item).
 
 
-#### `from`
+#### `from` (Required)
 
 The local file or directory to copy resources from. This may be an absolute or relative path. If it
 is a relative path, it is relative to the directory that contains the `wasmo-manifest.toml` file.
 
-#### `to`
+#### `to` (Required)
 
 The path to copy resources to. This must start with `/`.
 
-#### `include` (optional, default is `['**/*']`)
+#### `include` (Optional, default is `['**/*']`)
 
 A pattern to select which paths to copy. Use `*` to match any sequence of characters in a path
 segment (no slashes), and `**` to match any number of path segments (including none).
@@ -153,7 +166,7 @@ hot_reload = true
 True to automatically reload the app when its code or resources change. This is implemented by
 dangerously rewriting the application's HTML to add a reload trigger.
 
-See [the dev mode guide](sdk.md) for details.
+See [the dev mode guide](../distributions/sdk.md) for details.
 
 
 `www-public/` files

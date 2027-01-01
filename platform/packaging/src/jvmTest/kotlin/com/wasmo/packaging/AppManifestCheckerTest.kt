@@ -39,6 +39,18 @@ class AppManifestCheckerTest {
   }
 
   @Test
+  fun checkAppWasmNotPermittedByDefault() {
+    assertThat(
+      manifest.copy(
+        app_wasm = "../build/recipes-app.wasm",
+      ),
+    ).failsValidation(
+      message = "a custom path to app.wasm is not permitted for this manifest",
+      href = "app_wasm",
+    )
+  }
+
+  @Test
   fun checkExternalResourceNotPermittedByDefault() {
     assertThat(
       manifest.copy(

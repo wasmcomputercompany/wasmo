@@ -50,6 +50,7 @@ class CreateWasmoFile(
     if (issueCollector.hasFatalIssues) return
 
     val updatedAppManifest = originalAppManifest.copy(
+      app_wasm = null,
       external_resource = listOf(),
     )
 
@@ -61,78 +62,117 @@ class CreateWasmoFile(
         wasmoManifestToml.writeUtf8(WasmoToml.encodeToString<AppManifest>(updatedAppManifest))
         wasmoManifestToml.emit()
 
-        writeZipContents(
+        writeAppWasm(
           zipOutputStream = zipOutputStream,
-          appManifest = originalAppManifest,
           baseDir = baseDir,
+          appWasm = originalAppManifest.app_wasm,
         )
+
+        writeExternalResource(
+          zipOutputStream = zipOutputStream,
+          baseDir = baseDir,
+          externalResource = ExternalResource(from = ".", to = "/"),
+          warnIfEmpty = false,
+        )
+
+        for (externalResource in originalAppManifest.external_resource) {
+          writeExternalResource(
+            zipOutputStream = zipOutputStream,
+            baseDir = baseDir,
+            externalResource = externalResource,
+          )
+        }
       }
     }
   }
 
   context(issueCollector: IssueCollector)
-  private fun writeZipContents(
+  private fun writeExternalResource(
     zipOutputStream: ZipOutputStream,
-    appManifest: AppManifest,
     baseDir: Path,
+    externalResource: ExternalResource,
+    warnIfEmpty: Boolean = true,
   ) {
-    val defaultResource = ExternalResource(from = ".", to = "/")
+    val includePatterns = externalResource.include.map { IncludePattern(it) }
+    val fromDir = baseDir.resolve(externalResource.from, normalize = true)
 
-    for (externalResource in listOf(defaultResource) + appManifest.external_resource) {
-      val includePatterns = externalResource.include.map { IncludePattern(it) }
-      val fromDir = baseDir.resolve(externalResource.from, normalize = true)
+    var fromDirFileCount = 0
+    var packagedFileCount = 0
 
-      var fromDirFileCount = 0
-      var packagedFileCount = 0
+    // Eagerly resolve the otherwise-lazy listRecursively() so we can trigger exceptions.
+    val paths = try {
+      fileSystem.listRecursively(fromDir).toList()
+    } catch (_: IOException) {
+      // Report "No files found" below.
+      listOf()
+    }
 
-      // Eagerly resolve the otherwise-lazy listRecursively() so we can trigger exceptions.
-      val paths = try {
-        fileSystem.listRecursively(fromDir).toList()
-      } catch (_: IOException) {
-        // Report "No files found" below.
-        listOf()
-      }
+    for (path in paths) {
+      fromDirFileCount++
+      val relativePath = path.relativeTo(fromDir)
 
-      for (path in paths) {
-        fromDirFileCount++
-        val relativePath = path.relativeTo(fromDir)
+      // Skip files that don't match includes.
+      if (
+        includePatterns.isNotEmpty() &&
+        includePatterns.none { it.matches(relativePath.toString()) }
+      ) continue
 
-        // Skip files that don't match includes.
-        if (
-          includePatterns.isNotEmpty() &&
-          includePatterns.none { it.matches(relativePath.toString()) }
-        ) continue
+      val toPath = (externalResource.to.removePrefix("/").toPath() / relativePath).toString()
 
-        val toPath = (externalResource.to.removePrefix("/").toPath() / relativePath).toString()
+      // Skip special files, we'll write them without an external_resources clause.
+      if (toPath == "wasmo-manifest.toml") continue
+      if (toPath == "app.wasm") continue
 
-        // Skip wasmo-manifest.toml, we'll write one without an external_resources clause.
-        if (toPath == "wasmo-manifest.toml") continue
-
-        try {
-          fileSystem.read(path) {
-            zipOutputStream.putNextEntry(ZipEntry(toPath))
-            readAll(zipOutputStream.sink())
-          }
-        } catch (e: IOException) {
-          // Don't zip directory entries.
-          if (fileSystem.metadataOrNull(path)?.isDirectory != true) {
-            throw e
-          }
+      try {
+        fileSystem.read(path) {
+          zipOutputStream.putNextEntry(ZipEntry(toPath))
+          readAll(zipOutputStream.sink())
         }
-
-        packagedFileCount++
+      } catch (e: IOException) {
+        // Don't zip directory entries.
+        if (fileSystem.metadataOrNull(path)?.isDirectory != true) {
+          throw e
+        }
       }
 
-      if (externalResource != defaultResource && packagedFileCount == 0) {
+      packagedFileCount++
+    }
+
+    if (packagedFileCount == 0 && warnIfEmpty) {
+      issueCollector
+        .path(fromDir.toString())
+        .severity(Severity.Warning)
+        .add(
+          when {
+            fromDirFileCount > 0 -> "No files match pattern ${externalResource.include}"
+            else -> "No files found"
+          },
+        )
+    }
+  }
+
+  context(issueCollector: IssueCollector)
+  private fun writeAppWasm(
+    zipOutputStream: ZipOutputStream,
+    baseDir: Path,
+    appWasm: String?,
+  ) {
+    val fromPath = baseDir.resolve(appWasm ?: "app.wasm", normalize = true)
+    val toPath = "app.wasm"
+    try {
+      fileSystem.read(fromPath) {
+        zipOutputStream.putNextEntry(ZipEntry(toPath))
+        readAll(zipOutputStream.sink())
+      }
+    } catch (e: IOException) {
+      if (fileSystem.exists(fromPath)) throw e
+
+      // If an app_wasm is present, the file must exist.
+      if (appWasm != null) {
         issueCollector
-          .path(fromDir.toString())
-          .severity(Severity.Warning)
-          .add(
-            when {
-              fromDirFileCount > 0 -> "No files match pattern ${externalResource.include}"
-              else -> "No files found"
-            },
-          )
+          .path(fromPath.toString())
+          .severity(Severity.Fatal)
+          .add("App wasm file not found")
       }
     }
   }

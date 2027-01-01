@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 data class AppManifest(
   val target: String,
   val version: Long,
+  val app_wasm: String? = null,
   val external_resource: List<ExternalResource> = listOf(),
   val launcher: Launcher? = null,
 )

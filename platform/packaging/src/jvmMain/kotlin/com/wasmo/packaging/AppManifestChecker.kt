@@ -36,12 +36,17 @@ class AppManifestChecker(
     }
 
     if (allowExternalResources) {
-      for ((index, resource) in manifest.external_resource.withIndex()) {
+      for ([index, resource] in manifest.external_resource.withIndex()) {
         context(issueCollector.href("external_resource[$index]")) {
           check(resource)
         }
       }
     } else {
+      context(issueCollector.href("app_wasm")) {
+        issueCheck(manifest.app_wasm == null) {
+          "a custom path to app.wasm is not permitted for this manifest"
+        }
+      }
       context(issueCollector.href("external_resource")) {
         issueCheck(manifest.external_resource.isEmpty()) {
           "external resources are not permitted for this manifest"
@@ -68,7 +73,7 @@ class AppManifestChecker(
         "target directory must start with '/'"
       }
 
-      for ((index, include) in externalResource.include.withIndex()) {
+      for ([index, include] in externalResource.include.withIndex()) {
         context(issueCollector.href("include[$index]")) {
           issueCheck(!include.startsWith("/")) {
             "include must not start with '/'"
@@ -131,7 +136,3 @@ class AppManifestChecker(
 
 const val TargetSdk1 = "https://wasmo.com/sdk/1"
 internal val SupportedTargets = setOf(TargetSdk1)
-internal val SupportedAccessValues = setOf(
-  "public",
-  "private",
-)
