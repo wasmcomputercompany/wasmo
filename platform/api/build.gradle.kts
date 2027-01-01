@@ -31,6 +31,11 @@ brevity {
   exceptionTypes.add("wasmo:sql/types.sql-error@0.1.0")
   exceptionTypes.add("wasmo:transfers/types.error-code@0.1.0")
   worlds.add("wasmo:platform/wasmo")
+
+  publish {
+    isWorkspace = true
+    config = project.layout.projectDirectory.file("config.toml")
+  }
 }
 
 kotlin {
