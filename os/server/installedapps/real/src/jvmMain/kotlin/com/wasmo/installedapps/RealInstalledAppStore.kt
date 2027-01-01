@@ -138,7 +138,7 @@ class RealInstalledAppStore(
       installedAppRelease = installedAppRelease,
     )
     val hostThread = ExecutorHostThread(
-      name = "${installedApp.slug}-$computerSlug}",
+      name = "${installedApp.slug}-$computerSlug",
     )
     val graph = installedAppServiceGraphFactory.create(
       scope = CoroutineScope(EmptyCoroutineContext),

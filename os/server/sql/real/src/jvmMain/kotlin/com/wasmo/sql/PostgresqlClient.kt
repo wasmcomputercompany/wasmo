@@ -10,6 +10,7 @@ import io.vertx.pgclient.SslMode
 import io.vertx.sqlclient.Pool
 import io.vertx.sqlclient.PoolOptions
 import io.vertx.sqlclient.SqlClient
+import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import okio.Closeable
@@ -76,8 +77,11 @@ class PostgresqlClient(
                 maxSize = 64
                 maxWaitQueueSize = 64
                 idleTimeout = 30.seconds.inWholeMilliseconds.toInt()
+                idleTimeoutUnit = TimeUnit.MILLISECONDS
                 connectionTimeout = 1.seconds.inWholeMilliseconds.toInt()
+                connectionTimeoutUnit = TimeUnit.MILLISECONDS
                 maxLifetime = 60.seconds.inWholeMilliseconds.toInt()
+                maxLifetimeUnit = TimeUnit.MILLISECONDS
               },
           )
         }
