@@ -84,6 +84,10 @@ internal class RealSqlTransaction(
   override fun afterCommit(function: () -> Unit) {
     afterCommitActions += function
   }
+
+  override fun close() {
+    sqlConnection.close()
+  }
 }
 
 suspend fun <T> Stream.Receiver<SqlRow>.list(
