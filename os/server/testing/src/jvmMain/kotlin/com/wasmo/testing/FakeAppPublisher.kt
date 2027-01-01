@@ -7,11 +7,13 @@ import com.wasmo.packaging.WasmoToml
 import com.wasmo.testing.apps.PublishedApp
 import com.wasmo.testing.apps.SampleApps
 import com.wasmo.wasm.AppLoader
+import dev.wasmo.brevity.HostThread
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.serialization.encodeToString
 import okio.FileSystem
 import wasmo.http.FakeHttpService
+import wit.wasi.v0_1.Wasi
 import wit.wasmo.platform.v0_1_0.Wasmo
 
 /**
@@ -58,6 +60,8 @@ class FakeAppPublisher(
   override suspend fun load(
     host: Wasmo.Host,
     appSlug: AppSlug,
+    wasiP1: Wasi.Host,
+    hostThread: HostThread,
   ): Wasmo.Guest? {
     val publishedApp = publishedApps.firstOrNull { it.slug == appSlug }
       ?: return null

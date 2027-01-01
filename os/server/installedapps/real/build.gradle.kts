@@ -15,6 +15,7 @@ kotlin {
     val jvmMain by getting {
       dependencies {
         implementation(libs.brevity)
+        implementation(libs.brevity.wasi.p1)
         implementation(libs.kotlinx.coroutines.core)
         implementation(libs.kotlinx.serialization.core)
         implementation(libs.kotlinx.serialization.json)

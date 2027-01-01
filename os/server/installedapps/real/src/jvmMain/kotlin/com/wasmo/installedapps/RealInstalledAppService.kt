@@ -7,11 +7,13 @@ import com.wasmo.identifiers.Deployment
 import com.wasmo.identifiers.ForInstalledApp
 import com.wasmo.identifiers.InstalledAppScope
 import com.wasmo.wasm.AppLoader
+import dev.wasmo.brevity.HostThread
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import okhttp3.HttpUrl
+import wit.wasi.v0_1.Wasi
 import wit.wasmo.platform.v0_1_0.Wasmo
 
 @Inject
@@ -24,6 +26,8 @@ class RealInstalledAppService(
   override val slug: AppSlug,
   override val appManifestLoader: AppManifestLoader,
   @ForInstalledApp override val host: Wasmo.Host,
+  @ForInstalledApp private val hostThread: HostThread,
+  private val wasiP1: Wasi.Host
 ) : InstalledAppService {
   override val url: HttpUrl
     get() = deployment.baseUrl.newBuilder()
@@ -40,7 +44,7 @@ class RealInstalledAppService(
   override suspend fun <T> withApp(block: suspend (Wasmo.Guest) -> T): T? =
     mutex.withLock {
       if (!loaded) {
-        guest = loader.load(host, slug)
+        guest = loader.load(host, slug, wasiP1, hostThread)
         loaded = true
       }
       guest?.let { return block(it) }

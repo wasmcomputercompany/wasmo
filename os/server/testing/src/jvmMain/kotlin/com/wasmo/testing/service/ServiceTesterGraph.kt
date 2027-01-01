@@ -34,6 +34,7 @@ import com.wasmo.testing.events.TestEventListener
 import com.wasmo.usernames.UsernameBindings
 import com.wasmo.wasi.cli.WasiCliBindings
 import com.wasmo.wasi.clocks.WasiClockBindings
+import com.wasmo.wasi.p1.WasiP1Bindings
 import com.wasmo.wasi.random.WasiRandomBindings
 import dev.wasmo.brevity.HostThread
 import dev.zacsweers.metro.DependencyGraph
@@ -62,6 +63,7 @@ import wit.wasmo.sql.v0_1_0.SqlDatabase
     UsernameBindings::class,
     WasiCliBindings::class,
     WasiClockBindings::class,
+    WasiP1Bindings::class,
     WasiRandomBindings::class,
   ],
 )
